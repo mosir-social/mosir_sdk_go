@@ -106,6 +106,19 @@ func decodeSubscriptionMessage[T any](raw json.RawMessage, out *T) error {
 	return json.Unmarshal(raw, out)
 }
 
+// MediaUpdated subscribes to processing status updates for an owned upload.
+func (c *Client) MediaUpdated(ctx context.Context, mediaId string, handler func(MediaUpdatedWsResponse) error) error {
+	return c.subscribeGraphQLSSE(ctx, "MediaUpdated", map[string]any{
+		"mediaId": mediaId,
+	}, func(raw json.RawMessage) error {
+		var resp MediaUpdatedWsResponse
+		if err := decodeSubscriptionMessage(raw, &resp); err != nil {
+			return err
+		}
+		return handler(resp)
+	})
+}
+
 // NotificationReceived subscribes to authenticated notification events.
 func (c *Client) NotificationReceived(ctx context.Context, handler func(NotificationReceivedWsResponse) error) error {
 	return c.subscribeGraphQLSSE(ctx, "NotificationReceived", nil, func(raw json.RawMessage) error {

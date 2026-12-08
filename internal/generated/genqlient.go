@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/Khan/genqlient/graphql"
@@ -113,6 +114,11 @@ func (v *AttachmentFieldsEmbeddedCollectionPostCollection) GetDescription() stri
 	return v.PostCollectionReferenceFields.Description
 }
 
+// GetDefaultSortingMethod returns AttachmentFieldsEmbeddedCollectionPostCollection.DefaultSortingMethod, and is useful for accessing the field via an interface.
+func (v *AttachmentFieldsEmbeddedCollectionPostCollection) GetDefaultSortingMethod() PostCollectionPostOrder {
+	return v.PostCollectionReferenceFields.DefaultSortingMethod
+}
+
 // GetFollowLevel returns AttachmentFieldsEmbeddedCollectionPostCollection.FollowLevel, and is useful for accessing the field via an interface.
 func (v *AttachmentFieldsEmbeddedCollectionPostCollection) GetFollowLevel() FollowLevel {
 	return v.PostCollectionReferenceFields.FollowLevel
@@ -169,6 +175,8 @@ type __premarshalAttachmentFieldsEmbeddedCollectionPostCollection struct {
 
 	Description string `json:"description"`
 
+	DefaultSortingMethod PostCollectionPostOrder `json:"defaultSortingMethod"`
+
 	FollowLevel FollowLevel `json:"followLevel"`
 
 	PostCount int `json:"postCount"`
@@ -194,6 +202,7 @@ func (v *AttachmentFieldsEmbeddedCollectionPostCollection) __premarshalJSON() (*
 	retval.CoverMediaID = v.PostCollectionReferenceFields.CoverMediaID
 	retval.CreatedAt = v.PostCollectionReferenceFields.CreatedAt
 	retval.Description = v.PostCollectionReferenceFields.Description
+	retval.DefaultSortingMethod = v.PostCollectionReferenceFields.DefaultSortingMethod
 	retval.FollowLevel = v.PostCollectionReferenceFields.FollowLevel
 	retval.PostCount = v.PostCollectionReferenceFields.PostCount
 	retval.Title = v.PostCollectionReferenceFields.Title
@@ -214,6 +223,11 @@ func (v *AttachmentFieldsEmbeddedPost) GetAuthorID() string { return v.PostRefer
 
 // GetContent returns AttachmentFieldsEmbeddedPost.Content, and is useful for accessing the field via an interface.
 func (v *AttachmentFieldsEmbeddedPost) GetContent() string { return v.PostReferenceFields.Content }
+
+// GetIsAIContent returns AttachmentFieldsEmbeddedPost.IsAIContent, and is useful for accessing the field via an interface.
+func (v *AttachmentFieldsEmbeddedPost) GetIsAIContent() bool {
+	return v.PostReferenceFields.IsAIContent
+}
 
 // GetCreatedAt returns AttachmentFieldsEmbeddedPost.CreatedAt, and is useful for accessing the field via an interface.
 func (v *AttachmentFieldsEmbeddedPost) GetCreatedAt() time.Time {
@@ -262,6 +276,8 @@ type __premarshalAttachmentFieldsEmbeddedPost struct {
 
 	Content string `json:"content"`
 
+	IsAIContent bool `json:"isAIContent"`
+
 	CreatedAt time.Time `json:"createdAt"`
 
 	ParentPostId string `json:"parentPostId"`
@@ -283,6 +299,7 @@ func (v *AttachmentFieldsEmbeddedPost) __premarshalJSON() (*__premarshalAttachme
 	retval.Id = v.PostReferenceFields.Id
 	retval.AuthorID = v.PostReferenceFields.AuthorID
 	retval.Content = v.PostReferenceFields.Content
+	retval.IsAIContent = v.PostReferenceFields.IsAIContent
 	retval.CreatedAt = v.PostReferenceFields.CreatedAt
 	retval.ParentPostId = v.PostReferenceFields.ParentPostId
 	retval.CommentCount = v.PostReferenceFields.CommentCount
@@ -641,6 +658,16 @@ func (v *BlockStatusInfoFields) GetBlockStatus() BlockMode { return v.BlockStatu
 // GetIsBlocked returns BlockStatusInfoFields.IsBlocked, and is useful for accessing the field via an interface.
 func (v *BlockStatusInfoFields) GetIsBlocked() bool { return v.IsBlocked }
 
+type ExternalProfileProvider string
+
+const (
+	ExternalProfileProviderTwitch ExternalProfileProvider = "TWITCH"
+)
+
+var AllExternalProfileProvider = []ExternalProfileProvider{
+	ExternalProfileProviderTwitch,
+}
+
 // FeedPostConnectionFields includes the GraphQL fields of FeedPostConnection requested by the fragment FeedPostConnectionFields.
 type FeedPostConnectionFields struct {
 	Edges    []FeedPostConnectionFieldsEdgesFeedPostEdge `json:"edges"`
@@ -662,6 +689,11 @@ type FeedPostConnectionFieldsEdgesFeedPostEdge struct {
 
 // GetId returns FeedPostConnectionFieldsEdgesFeedPostEdge.Id, and is useful for accessing the field via an interface.
 func (v *FeedPostConnectionFieldsEdgesFeedPostEdge) GetId() string { return v.FeedPostEdgeFields.Id }
+
+// GetRepostedBy returns FeedPostConnectionFieldsEdgesFeedPostEdge.RepostedBy, and is useful for accessing the field via an interface.
+func (v *FeedPostConnectionFieldsEdgesFeedPostEdge) GetRepostedBy() FeedPostEdgeFieldsRepostedByProfile {
+	return v.FeedPostEdgeFields.RepostedBy
+}
 
 // GetPost returns FeedPostConnectionFieldsEdgesFeedPostEdge.Post, and is useful for accessing the field via an interface.
 func (v *FeedPostConnectionFieldsEdgesFeedPostEdge) GetPost() FeedPostEdgeFieldsPost {
@@ -696,6 +728,8 @@ func (v *FeedPostConnectionFieldsEdgesFeedPostEdge) UnmarshalJSON(b []byte) erro
 type __premarshalFeedPostConnectionFieldsEdgesFeedPostEdge struct {
 	Id string `json:"id"`
 
+	RepostedBy FeedPostEdgeFieldsRepostedByProfile `json:"repostedBy"`
+
 	Post FeedPostEdgeFieldsPost `json:"post"`
 }
 
@@ -711,6 +745,7 @@ func (v *FeedPostConnectionFieldsEdgesFeedPostEdge) __premarshalJSON() (*__prema
 	var retval __premarshalFeedPostConnectionFieldsEdgesFeedPostEdge
 
 	retval.Id = v.FeedPostEdgeFields.Id
+	retval.RepostedBy = v.FeedPostEdgeFields.RepostedBy
 	retval.Post = v.FeedPostEdgeFields.Post
 	return &retval, nil
 }
@@ -781,12 +816,17 @@ func (v *FeedPostConnectionFieldsPageInfo) __premarshalJSON() (*__premarshalFeed
 
 // FeedPostEdgeFields includes the GraphQL fields of FeedPostEdge requested by the fragment FeedPostEdgeFields.
 type FeedPostEdgeFields struct {
-	Id   string                 `json:"id"`
-	Post FeedPostEdgeFieldsPost `json:"post"`
+	Id string `json:"id"`
+	// Account whose repost surfaced this feed item, if any.
+	RepostedBy FeedPostEdgeFieldsRepostedByProfile `json:"repostedBy"`
+	Post       FeedPostEdgeFieldsPost              `json:"post"`
 }
 
 // GetId returns FeedPostEdgeFields.Id, and is useful for accessing the field via an interface.
 func (v *FeedPostEdgeFields) GetId() string { return v.Id }
+
+// GetRepostedBy returns FeedPostEdgeFields.RepostedBy, and is useful for accessing the field via an interface.
+func (v *FeedPostEdgeFields) GetRepostedBy() FeedPostEdgeFieldsRepostedByProfile { return v.RepostedBy }
 
 // GetPost returns FeedPostEdgeFields.Post, and is useful for accessing the field via an interface.
 func (v *FeedPostEdgeFields) GetPost() FeedPostEdgeFieldsPost { return v.Post }
@@ -804,6 +844,9 @@ func (v *FeedPostEdgeFieldsPost) GetAuthorID() string { return v.PostFields.Auth
 
 // GetContent returns FeedPostEdgeFieldsPost.Content, and is useful for accessing the field via an interface.
 func (v *FeedPostEdgeFieldsPost) GetContent() string { return v.PostFields.Content }
+
+// GetIsAIContent returns FeedPostEdgeFieldsPost.IsAIContent, and is useful for accessing the field via an interface.
+func (v *FeedPostEdgeFieldsPost) GetIsAIContent() bool { return v.PostFields.IsAIContent }
 
 // GetCreatedAt returns FeedPostEdgeFieldsPost.CreatedAt, and is useful for accessing the field via an interface.
 func (v *FeedPostEdgeFieldsPost) GetCreatedAt() time.Time { return v.PostFields.CreatedAt }
@@ -885,6 +928,8 @@ type __premarshalFeedPostEdgeFieldsPost struct {
 
 	Content string `json:"content"`
 
+	IsAIContent bool `json:"isAIContent"`
+
 	CreatedAt time.Time `json:"createdAt"`
 
 	ParentPostId string `json:"parentPostId"`
@@ -924,6 +969,7 @@ func (v *FeedPostEdgeFieldsPost) __premarshalJSON() (*__premarshalFeedPostEdgeFi
 	retval.Id = v.PostFields.Id
 	retval.AuthorID = v.PostFields.AuthorID
 	retval.Content = v.PostFields.Content
+	retval.IsAIContent = v.PostFields.IsAIContent
 	retval.CreatedAt = v.PostFields.CreatedAt
 	retval.ParentPostId = v.PostFields.ParentPostId
 	retval.CommentCount = v.PostFields.CommentCount
@@ -936,6 +982,90 @@ func (v *FeedPostEdgeFieldsPost) __premarshalJSON() (*__premarshalFeedPostEdgeFi
 	retval.PostOperationPermission = v.PostFields.PostOperationPermission
 	retval.PostOptions = v.PostFields.PostOptions
 	retval.Reactions = v.PostFields.Reactions
+	return &retval, nil
+}
+
+// FeedPostEdgeFieldsRepostedByProfile includes the requested fields of the GraphQL type Profile.
+type FeedPostEdgeFieldsRepostedByProfile struct {
+	ProfileReferenceFields `json:"-"`
+}
+
+// GetId returns FeedPostEdgeFieldsRepostedByProfile.Id, and is useful for accessing the field via an interface.
+func (v *FeedPostEdgeFieldsRepostedByProfile) GetId() string { return v.ProfileReferenceFields.Id }
+
+// GetUsername returns FeedPostEdgeFieldsRepostedByProfile.Username, and is useful for accessing the field via an interface.
+func (v *FeedPostEdgeFieldsRepostedByProfile) GetUsername() string {
+	return v.ProfileReferenceFields.Username
+}
+
+// GetDisplayName returns FeedPostEdgeFieldsRepostedByProfile.DisplayName, and is useful for accessing the field via an interface.
+func (v *FeedPostEdgeFieldsRepostedByProfile) GetDisplayName() string {
+	return v.ProfileReferenceFields.DisplayName
+}
+
+// GetProfileEmoji returns FeedPostEdgeFieldsRepostedByProfile.ProfileEmoji, and is useful for accessing the field via an interface.
+func (v *FeedPostEdgeFieldsRepostedByProfile) GetProfileEmoji() string {
+	return v.ProfileReferenceFields.ProfileEmoji
+}
+
+// GetProfileMediaId returns FeedPostEdgeFieldsRepostedByProfile.ProfileMediaId, and is useful for accessing the field via an interface.
+func (v *FeedPostEdgeFieldsRepostedByProfile) GetProfileMediaId() string {
+	return v.ProfileReferenceFields.ProfileMediaId
+}
+
+func (v *FeedPostEdgeFieldsRepostedByProfile) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*FeedPostEdgeFieldsRepostedByProfile
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.FeedPostEdgeFieldsRepostedByProfile = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.ProfileReferenceFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalFeedPostEdgeFieldsRepostedByProfile struct {
+	Id string `json:"id"`
+
+	Username string `json:"username"`
+
+	DisplayName string `json:"displayName"`
+
+	ProfileEmoji string `json:"profileEmoji"`
+
+	ProfileMediaId string `json:"profileMediaId"`
+}
+
+func (v *FeedPostEdgeFieldsRepostedByProfile) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *FeedPostEdgeFieldsRepostedByProfile) __premarshalJSON() (*__premarshalFeedPostEdgeFieldsRepostedByProfile, error) {
+	var retval __premarshalFeedPostEdgeFieldsRepostedByProfile
+
+	retval.Id = v.ProfileReferenceFields.Id
+	retval.Username = v.ProfileReferenceFields.Username
+	retval.DisplayName = v.ProfileReferenceFields.DisplayName
+	retval.ProfileEmoji = v.ProfileReferenceFields.ProfileEmoji
+	retval.ProfileMediaId = v.ProfileReferenceFields.ProfileMediaId
 	return &retval, nil
 }
 
@@ -1002,6 +1132,11 @@ func (v *GetAccountProfileGetAccountProfile) GetProfileMediaId() string {
 
 // GetViewerId returns GetAccountProfileGetAccountProfile.ViewerId, and is useful for accessing the field via an interface.
 func (v *GetAccountProfileGetAccountProfile) GetViewerId() string { return v.ProfileFields.ViewerId }
+
+// GetExternal returns GetAccountProfileGetAccountProfile.External, and is useful for accessing the field via an interface.
+func (v *GetAccountProfileGetAccountProfile) GetExternal() ProfileFieldsExternalProfileExternalInfo {
+	return v.ProfileFields.External
+}
 
 // GetBlockingStatus returns GetAccountProfileGetAccountProfile.BlockingStatus, and is useful for accessing the field via an interface.
 func (v *GetAccountProfileGetAccountProfile) GetBlockingStatus() ProfileFieldsBlockingStatusBlockStatusInfo {
@@ -1081,6 +1216,8 @@ type __premarshalGetAccountProfileGetAccountProfile struct {
 
 	ViewerId string `json:"viewerId"`
 
+	External ProfileFieldsExternalProfileExternalInfo `json:"external"`
+
 	BlockingStatus ProfileFieldsBlockingStatusBlockStatusInfo `json:"blockingStatus"`
 
 	PinnedPostCollectionId string `json:"pinnedPostCollectionId"`
@@ -1116,6 +1253,7 @@ func (v *GetAccountProfileGetAccountProfile) __premarshalJSON() (*__premarshalGe
 	retval.ProfileEmoji = v.ProfileFields.ProfileEmoji
 	retval.ProfileMediaId = v.ProfileFields.ProfileMediaId
 	retval.ViewerId = v.ProfileFields.ViewerId
+	retval.External = v.ProfileFields.External
 	retval.BlockingStatus = v.ProfileFields.BlockingStatus
 	retval.PinnedPostCollectionId = v.ProfileFields.PinnedPostCollectionId
 	retval.PinnedPostCollection = v.ProfileFields.PinnedPostCollection
@@ -1306,6 +1444,197 @@ type GetCurrentAccountResponse struct {
 // GetGetCurrentAccount returns GetCurrentAccountResponse.GetCurrentAccount, and is useful for accessing the field via an interface.
 func (v *GetCurrentAccountResponse) GetGetCurrentAccount() GetCurrentAccountGetCurrentAccount {
 	return v.GetCurrentAccount
+}
+
+// GetCurrentProfileGetCurrentProfile includes the requested fields of the GraphQL type Profile.
+type GetCurrentProfileGetCurrentProfile struct {
+	ProfileFields `json:"-"`
+}
+
+// GetId returns GetCurrentProfileGetCurrentProfile.Id, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetId() string { return v.ProfileFields.Id }
+
+// GetUsername returns GetCurrentProfileGetCurrentProfile.Username, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetUsername() string { return v.ProfileFields.Username }
+
+// GetDisplayName returns GetCurrentProfileGetCurrentProfile.DisplayName, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetDisplayName() string {
+	return v.ProfileFields.DisplayName
+}
+
+// GetBio returns GetCurrentProfileGetCurrentProfile.Bio, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetBio() string { return v.ProfileFields.Bio }
+
+// GetJoinedAt returns GetCurrentProfileGetCurrentProfile.JoinedAt, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetJoinedAt() time.Time { return v.ProfileFields.JoinedAt }
+
+// GetFollowerCount returns GetCurrentProfileGetCurrentProfile.FollowerCount, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetFollowerCount() int {
+	return v.ProfileFields.FollowerCount
+}
+
+// GetFollowingCount returns GetCurrentProfileGetCurrentProfile.FollowingCount, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetFollowingCount() int {
+	return v.ProfileFields.FollowingCount
+}
+
+// GetPreferInteractionType returns GetCurrentProfileGetCurrentProfile.PreferInteractionType, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetPreferInteractionType() PreferInteractionType {
+	return v.ProfileFields.PreferInteractionType
+}
+
+// GetProfileEmoji returns GetCurrentProfileGetCurrentProfile.ProfileEmoji, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetProfileEmoji() string {
+	return v.ProfileFields.ProfileEmoji
+}
+
+// GetProfileMediaId returns GetCurrentProfileGetCurrentProfile.ProfileMediaId, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetProfileMediaId() string {
+	return v.ProfileFields.ProfileMediaId
+}
+
+// GetViewerId returns GetCurrentProfileGetCurrentProfile.ViewerId, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetViewerId() string { return v.ProfileFields.ViewerId }
+
+// GetExternal returns GetCurrentProfileGetCurrentProfile.External, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetExternal() ProfileFieldsExternalProfileExternalInfo {
+	return v.ProfileFields.External
+}
+
+// GetBlockingStatus returns GetCurrentProfileGetCurrentProfile.BlockingStatus, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetBlockingStatus() ProfileFieldsBlockingStatusBlockStatusInfo {
+	return v.ProfileFields.BlockingStatus
+}
+
+// GetPinnedPostCollectionId returns GetCurrentProfileGetCurrentProfile.PinnedPostCollectionId, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetPinnedPostCollectionId() string {
+	return v.ProfileFields.PinnedPostCollectionId
+}
+
+// GetPinnedPostCollection returns GetCurrentProfileGetCurrentProfile.PinnedPostCollection, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetPinnedPostCollection() ProfileFieldsPinnedPostCollection {
+	return v.ProfileFields.PinnedPostCollection
+}
+
+// GetProfileFollowStatus returns GetCurrentProfileGetCurrentProfile.ProfileFollowStatus, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetProfileFollowStatus() ProfileFieldsProfileFollowStatus {
+	return v.ProfileFields.ProfileFollowStatus
+}
+
+// GetProfileMedia returns GetCurrentProfileGetCurrentProfile.ProfileMedia, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetProfileMedia() ProfileFieldsProfileMediaMediaMetadata {
+	return v.ProfileFields.ProfileMedia
+}
+
+// GetTags returns GetCurrentProfileGetCurrentProfile.Tags, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileGetCurrentProfile) GetTags() []ProfileFieldsTagsProfileTag {
+	return v.ProfileFields.Tags
+}
+
+func (v *GetCurrentProfileGetCurrentProfile) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*GetCurrentProfileGetCurrentProfile
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.GetCurrentProfileGetCurrentProfile = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.ProfileFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalGetCurrentProfileGetCurrentProfile struct {
+	Id string `json:"id"`
+
+	Username string `json:"username"`
+
+	DisplayName string `json:"displayName"`
+
+	Bio string `json:"bio"`
+
+	JoinedAt time.Time `json:"joinedAt"`
+
+	FollowerCount int `json:"followerCount"`
+
+	FollowingCount int `json:"followingCount"`
+
+	PreferInteractionType PreferInteractionType `json:"preferInteractionType"`
+
+	ProfileEmoji string `json:"profileEmoji"`
+
+	ProfileMediaId string `json:"profileMediaId"`
+
+	ViewerId string `json:"viewerId"`
+
+	External ProfileFieldsExternalProfileExternalInfo `json:"external"`
+
+	BlockingStatus ProfileFieldsBlockingStatusBlockStatusInfo `json:"blockingStatus"`
+
+	PinnedPostCollectionId string `json:"pinnedPostCollectionId"`
+
+	PinnedPostCollection ProfileFieldsPinnedPostCollection `json:"pinnedPostCollection"`
+
+	ProfileFollowStatus ProfileFieldsProfileFollowStatus `json:"profileFollowStatus"`
+
+	ProfileMedia ProfileFieldsProfileMediaMediaMetadata `json:"profileMedia"`
+
+	Tags []ProfileFieldsTagsProfileTag `json:"tags"`
+}
+
+func (v *GetCurrentProfileGetCurrentProfile) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *GetCurrentProfileGetCurrentProfile) __premarshalJSON() (*__premarshalGetCurrentProfileGetCurrentProfile, error) {
+	var retval __premarshalGetCurrentProfileGetCurrentProfile
+
+	retval.Id = v.ProfileFields.Id
+	retval.Username = v.ProfileFields.Username
+	retval.DisplayName = v.ProfileFields.DisplayName
+	retval.Bio = v.ProfileFields.Bio
+	retval.JoinedAt = v.ProfileFields.JoinedAt
+	retval.FollowerCount = v.ProfileFields.FollowerCount
+	retval.FollowingCount = v.ProfileFields.FollowingCount
+	retval.PreferInteractionType = v.ProfileFields.PreferInteractionType
+	retval.ProfileEmoji = v.ProfileFields.ProfileEmoji
+	retval.ProfileMediaId = v.ProfileFields.ProfileMediaId
+	retval.ViewerId = v.ProfileFields.ViewerId
+	retval.External = v.ProfileFields.External
+	retval.BlockingStatus = v.ProfileFields.BlockingStatus
+	retval.PinnedPostCollectionId = v.ProfileFields.PinnedPostCollectionId
+	retval.PinnedPostCollection = v.ProfileFields.PinnedPostCollection
+	retval.ProfileFollowStatus = v.ProfileFields.ProfileFollowStatus
+	retval.ProfileMedia = v.ProfileFields.ProfileMedia
+	retval.Tags = v.ProfileFields.Tags
+	return &retval, nil
+}
+
+// GetCurrentProfileResponse is returned by GetCurrentProfile on success.
+type GetCurrentProfileResponse struct {
+	// Get the current account's profile.
+	GetCurrentProfile GetCurrentProfileGetCurrentProfile `json:"getCurrentProfile"`
+}
+
+// GetGetCurrentProfile returns GetCurrentProfileResponse.GetCurrentProfile, and is useful for accessing the field via an interface.
+func (v *GetCurrentProfileResponse) GetGetCurrentProfile() GetCurrentProfileGetCurrentProfile {
+	return v.GetCurrentProfile
 }
 
 // GetDiscussionsGetDiscussionsFeedPostConnection includes the requested fields of the GraphQL type FeedPostConnection.
@@ -1737,7 +2066,7 @@ func (v *GetFollowingPostsGetFollowingPostsFeedPostConnection) __premarshalJSON(
 
 // GetFollowingPostsResponse is returned by GetFollowingPosts on success.
 type GetFollowingPostsResponse struct {
-	// Get posts from accounts followed by the current user.
+	// Get posts and reposts from accounts followed by the current user.
 	GetFollowingPosts GetFollowingPostsGetFollowingPostsFeedPostConnection `json:"getFollowingPosts"`
 }
 
@@ -2352,6 +2681,11 @@ func (v *GetPostCollectionGetPostCollection) GetDescription() string {
 	return v.PostCollectionFields.Description
 }
 
+// GetDefaultSortingMethod returns GetPostCollectionGetPostCollection.DefaultSortingMethod, and is useful for accessing the field via an interface.
+func (v *GetPostCollectionGetPostCollection) GetDefaultSortingMethod() PostCollectionPostOrder {
+	return v.PostCollectionFields.DefaultSortingMethod
+}
+
 // GetFollowLevel returns GetPostCollectionGetPostCollection.FollowLevel, and is useful for accessing the field via an interface.
 func (v *GetPostCollectionGetPostCollection) GetFollowLevel() FollowLevel {
 	return v.PostCollectionFields.FollowLevel
@@ -2416,6 +2750,8 @@ type __premarshalGetPostCollectionGetPostCollection struct {
 
 	Description string `json:"description"`
 
+	DefaultSortingMethod PostCollectionPostOrder `json:"defaultSortingMethod"`
+
 	FollowLevel FollowLevel `json:"followLevel"`
 
 	PostCount int `json:"postCount"`
@@ -2445,6 +2781,7 @@ func (v *GetPostCollectionGetPostCollection) __premarshalJSON() (*__premarshalGe
 	retval.CoverMediaID = v.PostCollectionFields.CoverMediaID
 	retval.CreatedAt = v.PostCollectionFields.CreatedAt
 	retval.Description = v.PostCollectionFields.Description
+	retval.DefaultSortingMethod = v.PostCollectionFields.DefaultSortingMethod
 	retval.FollowLevel = v.PostCollectionFields.FollowLevel
 	retval.PostCount = v.PostCollectionFields.PostCount
 	retval.Title = v.PostCollectionFields.Title
@@ -2725,6 +3062,9 @@ func (v *GetPostGetPost) GetAuthorID() string { return v.PostFields.AuthorID }
 // GetContent returns GetPostGetPost.Content, and is useful for accessing the field via an interface.
 func (v *GetPostGetPost) GetContent() string { return v.PostFields.Content }
 
+// GetIsAIContent returns GetPostGetPost.IsAIContent, and is useful for accessing the field via an interface.
+func (v *GetPostGetPost) GetIsAIContent() bool { return v.PostFields.IsAIContent }
+
 // GetCreatedAt returns GetPostGetPost.CreatedAt, and is useful for accessing the field via an interface.
 func (v *GetPostGetPost) GetCreatedAt() time.Time { return v.PostFields.CreatedAt }
 
@@ -2803,6 +3143,8 @@ type __premarshalGetPostGetPost struct {
 
 	Content string `json:"content"`
 
+	IsAIContent bool `json:"isAIContent"`
+
 	CreatedAt time.Time `json:"createdAt"`
 
 	ParentPostId string `json:"parentPostId"`
@@ -2842,6 +3184,7 @@ func (v *GetPostGetPost) __premarshalJSON() (*__premarshalGetPostGetPost, error)
 	retval.Id = v.PostFields.Id
 	retval.AuthorID = v.PostFields.AuthorID
 	retval.Content = v.PostFields.Content
+	retval.IsAIContent = v.PostFields.IsAIContent
 	retval.CreatedAt = v.PostFields.CreatedAt
 	retval.ParentPostId = v.PostFields.ParentPostId
 	retval.CommentCount = v.PostFields.CommentCount
@@ -3502,9 +3845,9 @@ func (v *GetUserPostsGetUserPostsPostConnection) __premarshalJSON() (*__premarsh
 
 // GetUserPostsResponse is returned by GetUserPosts on success.
 type GetUserPostsResponse struct {
-	// Get posts created by a specific account with pagination and post type filtering.
+	// Get posts from a specific account with pagination and post type filtering.
 	//
-	// - `postType`: `POST` returns top-level posts, while `REPLY` returns replies.
+	// - `postType`: `POST` returns top-level posts, `REPLY` returns replies, and `REPOST` returns reposted posts in repost order.
 	GetUserPosts GetUserPostsGetUserPostsPostConnection `json:"getUserPosts"`
 }
 
@@ -3953,9 +4296,19 @@ var AllMediaType = []MediaType{
 	MediaTypeVideo,
 }
 
+// MediaUpdatedResponse is returned by MediaUpdated on success.
+type MediaUpdatedResponse struct {
+	// Stream the current processing status of an owned upload. Completes after READY or FAILED.
+	MediaUpdated MediaStatus `json:"mediaUpdated"`
+}
+
+// GetMediaUpdated returns MediaUpdatedResponse.MediaUpdated, and is useful for accessing the field via an interface.
+func (v *MediaUpdatedResponse) GetMediaUpdated() MediaStatus { return v.MediaUpdated }
+
 // MonoPostDraftFields includes the GraphQL fields of MonoPostDraft requested by the fragment MonoPostDraftFields.
 type MonoPostDraftFields struct {
 	Content           string                                             `json:"content"`
+	IsAIContent       bool                                               `json:"isAIContent"`
 	AttachmentIds     []MonoPostDraftFieldsAttachmentIdsAttachmentID     `json:"attachmentIds"`
 	Attachments       []MonoPostDraftFieldsAttachmentsAttachment         `json:"attachments"`
 	PostCollectionIds []string                                           `json:"postCollectionIds"`
@@ -3965,6 +4318,9 @@ type MonoPostDraftFields struct {
 
 // GetContent returns MonoPostDraftFields.Content, and is useful for accessing the field via an interface.
 func (v *MonoPostDraftFields) GetContent() string { return v.Content }
+
+// GetIsAIContent returns MonoPostDraftFields.IsAIContent, and is useful for accessing the field via an interface.
+func (v *MonoPostDraftFields) GetIsAIContent() bool { return v.IsAIContent }
 
 // GetAttachmentIds returns MonoPostDraftFields.AttachmentIds, and is useful for accessing the field via an interface.
 func (v *MonoPostDraftFields) GetAttachmentIds() []MonoPostDraftFieldsAttachmentIdsAttachmentID {
@@ -4205,6 +4561,11 @@ func (v *MonoPostDraftFieldsPostCollectionsPostCollection) GetDescription() stri
 	return v.PostCollectionReferenceFields.Description
 }
 
+// GetDefaultSortingMethod returns MonoPostDraftFieldsPostCollectionsPostCollection.DefaultSortingMethod, and is useful for accessing the field via an interface.
+func (v *MonoPostDraftFieldsPostCollectionsPostCollection) GetDefaultSortingMethod() PostCollectionPostOrder {
+	return v.PostCollectionReferenceFields.DefaultSortingMethod
+}
+
 // GetFollowLevel returns MonoPostDraftFieldsPostCollectionsPostCollection.FollowLevel, and is useful for accessing the field via an interface.
 func (v *MonoPostDraftFieldsPostCollectionsPostCollection) GetFollowLevel() FollowLevel {
 	return v.PostCollectionReferenceFields.FollowLevel
@@ -4261,6 +4622,8 @@ type __premarshalMonoPostDraftFieldsPostCollectionsPostCollection struct {
 
 	Description string `json:"description"`
 
+	DefaultSortingMethod PostCollectionPostOrder `json:"defaultSortingMethod"`
+
 	FollowLevel FollowLevel `json:"followLevel"`
 
 	PostCount int `json:"postCount"`
@@ -4286,6 +4649,7 @@ func (v *MonoPostDraftFieldsPostCollectionsPostCollection) __premarshalJSON() (*
 	retval.CoverMediaID = v.PostCollectionReferenceFields.CoverMediaID
 	retval.CreatedAt = v.PostCollectionReferenceFields.CreatedAt
 	retval.Description = v.PostCollectionReferenceFields.Description
+	retval.DefaultSortingMethod = v.PostCollectionReferenceFields.DefaultSortingMethod
 	retval.FollowLevel = v.PostCollectionReferenceFields.FollowLevel
 	retval.PostCount = v.PostCollectionReferenceFields.PostCount
 	retval.Title = v.PostCollectionReferenceFields.Title
@@ -4376,11 +4740,13 @@ type NativeReactionType string
 const (
 	NativeReactionTypeBookmark NativeReactionType = "BOOKMARK"
 	NativeReactionTypeLike     NativeReactionType = "LIKE"
+	NativeReactionTypeRepost   NativeReactionType = "REPOST"
 )
 
 var AllNativeReactionType = []NativeReactionType{
 	NativeReactionTypeBookmark,
 	NativeReactionTypeLike,
+	NativeReactionTypeRepost,
 }
 
 // NotificationConnectionFields includes the GraphQL fields of NotificationConnection requested by the fragment NotificationConnectionFields.
@@ -4805,6 +5171,11 @@ func (v *NotificationFieldsRelatedPost) GetAuthorID() string { return v.PostRefe
 // GetContent returns NotificationFieldsRelatedPost.Content, and is useful for accessing the field via an interface.
 func (v *NotificationFieldsRelatedPost) GetContent() string { return v.PostReferenceFields.Content }
 
+// GetIsAIContent returns NotificationFieldsRelatedPost.IsAIContent, and is useful for accessing the field via an interface.
+func (v *NotificationFieldsRelatedPost) GetIsAIContent() bool {
+	return v.PostReferenceFields.IsAIContent
+}
+
 // GetCreatedAt returns NotificationFieldsRelatedPost.CreatedAt, and is useful for accessing the field via an interface.
 func (v *NotificationFieldsRelatedPost) GetCreatedAt() time.Time {
 	return v.PostReferenceFields.CreatedAt
@@ -4852,6 +5223,8 @@ type __premarshalNotificationFieldsRelatedPost struct {
 
 	Content string `json:"content"`
 
+	IsAIContent bool `json:"isAIContent"`
+
 	CreatedAt time.Time `json:"createdAt"`
 
 	ParentPostId string `json:"parentPostId"`
@@ -4873,6 +5246,7 @@ func (v *NotificationFieldsRelatedPost) __premarshalJSON() (*__premarshalNotific
 	retval.Id = v.PostReferenceFields.Id
 	retval.AuthorID = v.PostReferenceFields.AuthorID
 	retval.Content = v.PostReferenceFields.Content
+	retval.IsAIContent = v.PostReferenceFields.IsAIContent
 	retval.CreatedAt = v.PostReferenceFields.CreatedAt
 	retval.ParentPostId = v.PostReferenceFields.ParentPostId
 	retval.CommentCount = v.PostReferenceFields.CommentCount
@@ -4907,6 +5281,11 @@ func (v *NotificationFieldsRelatedPostCollection) GetCreatedAt() time.Time {
 // GetDescription returns NotificationFieldsRelatedPostCollection.Description, and is useful for accessing the field via an interface.
 func (v *NotificationFieldsRelatedPostCollection) GetDescription() string {
 	return v.PostCollectionReferenceFields.Description
+}
+
+// GetDefaultSortingMethod returns NotificationFieldsRelatedPostCollection.DefaultSortingMethod, and is useful for accessing the field via an interface.
+func (v *NotificationFieldsRelatedPostCollection) GetDefaultSortingMethod() PostCollectionPostOrder {
+	return v.PostCollectionReferenceFields.DefaultSortingMethod
 }
 
 // GetFollowLevel returns NotificationFieldsRelatedPostCollection.FollowLevel, and is useful for accessing the field via an interface.
@@ -4965,6 +5344,8 @@ type __premarshalNotificationFieldsRelatedPostCollection struct {
 
 	Description string `json:"description"`
 
+	DefaultSortingMethod PostCollectionPostOrder `json:"defaultSortingMethod"`
+
 	FollowLevel FollowLevel `json:"followLevel"`
 
 	PostCount int `json:"postCount"`
@@ -4990,6 +5371,7 @@ func (v *NotificationFieldsRelatedPostCollection) __premarshalJSON() (*__premars
 	retval.CoverMediaID = v.PostCollectionReferenceFields.CoverMediaID
 	retval.CreatedAt = v.PostCollectionReferenceFields.CreatedAt
 	retval.Description = v.PostCollectionReferenceFields.Description
+	retval.DefaultSortingMethod = v.PostCollectionReferenceFields.DefaultSortingMethod
 	retval.FollowLevel = v.PostCollectionReferenceFields.FollowLevel
 	retval.PostCount = v.PostCollectionReferenceFields.PostCount
 	retval.Title = v.PostCollectionReferenceFields.Title
@@ -5453,6 +5835,11 @@ func (v *PostCollectionConnectionFieldsEdgesPostCollection) GetDescription() str
 	return v.PostCollectionFields.Description
 }
 
+// GetDefaultSortingMethod returns PostCollectionConnectionFieldsEdgesPostCollection.DefaultSortingMethod, and is useful for accessing the field via an interface.
+func (v *PostCollectionConnectionFieldsEdgesPostCollection) GetDefaultSortingMethod() PostCollectionPostOrder {
+	return v.PostCollectionFields.DefaultSortingMethod
+}
+
 // GetFollowLevel returns PostCollectionConnectionFieldsEdgesPostCollection.FollowLevel, and is useful for accessing the field via an interface.
 func (v *PostCollectionConnectionFieldsEdgesPostCollection) GetFollowLevel() FollowLevel {
 	return v.PostCollectionFields.FollowLevel
@@ -5519,6 +5906,8 @@ type __premarshalPostCollectionConnectionFieldsEdgesPostCollection struct {
 
 	Description string `json:"description"`
 
+	DefaultSortingMethod PostCollectionPostOrder `json:"defaultSortingMethod"`
+
 	FollowLevel FollowLevel `json:"followLevel"`
 
 	PostCount int `json:"postCount"`
@@ -5548,6 +5937,7 @@ func (v *PostCollectionConnectionFieldsEdgesPostCollection) __premarshalJSON() (
 	retval.CoverMediaID = v.PostCollectionFields.CoverMediaID
 	retval.CreatedAt = v.PostCollectionFields.CreatedAt
 	retval.Description = v.PostCollectionFields.Description
+	retval.DefaultSortingMethod = v.PostCollectionFields.DefaultSortingMethod
 	retval.FollowLevel = v.PostCollectionFields.FollowLevel
 	retval.PostCount = v.PostCollectionFields.PostCount
 	retval.Title = v.PostCollectionFields.Title
@@ -5629,17 +6019,18 @@ func (v *PostCollectionConnectionFieldsPageInfo) __premarshalJSON() (*__premarsh
 
 // PostCollectionFields includes the GraphQL fields of PostCollection requested by the fragment PostCollectionFields.
 type PostCollectionFields struct {
-	Id           string                                      `json:"id"`
-	AuthorID     string                                      `json:"authorID"`
-	CoverMediaID string                                      `json:"coverMediaID"`
-	CreatedAt    time.Time                                   `json:"createdAt"`
-	Description  string                                      `json:"description"`
-	FollowLevel  FollowLevel                                 `json:"followLevel"`
-	PostCount    int                                         `json:"postCount"`
-	Title        string                                      `json:"title"`
-	UpdatedAt    time.Time                                   `json:"updatedAt"`
-	Author       PostCollectionFieldsAuthorProfile           `json:"author"`
-	CoverMedia   PostCollectionFieldsCoverMediaMediaMetadata `json:"coverMedia"`
+	Id                   string                                      `json:"id"`
+	AuthorID             string                                      `json:"authorID"`
+	CoverMediaID         string                                      `json:"coverMediaID"`
+	CreatedAt            time.Time                                   `json:"createdAt"`
+	Description          string                                      `json:"description"`
+	DefaultSortingMethod PostCollectionPostOrder                     `json:"defaultSortingMethod"`
+	FollowLevel          FollowLevel                                 `json:"followLevel"`
+	PostCount            int                                         `json:"postCount"`
+	Title                string                                      `json:"title"`
+	UpdatedAt            time.Time                                   `json:"updatedAt"`
+	Author               PostCollectionFieldsAuthorProfile           `json:"author"`
+	CoverMedia           PostCollectionFieldsCoverMediaMediaMetadata `json:"coverMedia"`
 }
 
 // GetId returns PostCollectionFields.Id, and is useful for accessing the field via an interface.
@@ -5656,6 +6047,11 @@ func (v *PostCollectionFields) GetCreatedAt() time.Time { return v.CreatedAt }
 
 // GetDescription returns PostCollectionFields.Description, and is useful for accessing the field via an interface.
 func (v *PostCollectionFields) GetDescription() string { return v.Description }
+
+// GetDefaultSortingMethod returns PostCollectionFields.DefaultSortingMethod, and is useful for accessing the field via an interface.
+func (v *PostCollectionFields) GetDefaultSortingMethod() PostCollectionPostOrder {
+	return v.DefaultSortingMethod
+}
 
 // GetFollowLevel returns PostCollectionFields.FollowLevel, and is useful for accessing the field via an interface.
 func (v *PostCollectionFields) GetFollowLevel() FollowLevel { return v.FollowLevel }
@@ -5869,17 +6265,30 @@ func (v *PostCollectionFieldsCoverMediaMediaMetadata) __premarshalJSON() (*__pre
 	return &retval, nil
 }
 
+type PostCollectionPostOrder string
+
+const (
+	PostCollectionPostOrderAuthorDefined PostCollectionPostOrder = "AUTHOR_DEFINED"
+	PostCollectionPostOrderLatest        PostCollectionPostOrder = "LATEST"
+)
+
+var AllPostCollectionPostOrder = []PostCollectionPostOrder{
+	PostCollectionPostOrderAuthorDefined,
+	PostCollectionPostOrderLatest,
+}
+
 // PostCollectionReferenceFields includes the GraphQL fields of PostCollection requested by the fragment PostCollectionReferenceFields.
 type PostCollectionReferenceFields struct {
-	Id           string      `json:"id"`
-	AuthorID     string      `json:"authorID"`
-	CoverMediaID string      `json:"coverMediaID"`
-	CreatedAt    time.Time   `json:"createdAt"`
-	Description  string      `json:"description"`
-	FollowLevel  FollowLevel `json:"followLevel"`
-	PostCount    int         `json:"postCount"`
-	Title        string      `json:"title"`
-	UpdatedAt    time.Time   `json:"updatedAt"`
+	Id                   string                  `json:"id"`
+	AuthorID             string                  `json:"authorID"`
+	CoverMediaID         string                  `json:"coverMediaID"`
+	CreatedAt            time.Time               `json:"createdAt"`
+	Description          string                  `json:"description"`
+	DefaultSortingMethod PostCollectionPostOrder `json:"defaultSortingMethod"`
+	FollowLevel          FollowLevel             `json:"followLevel"`
+	PostCount            int                     `json:"postCount"`
+	Title                string                  `json:"title"`
+	UpdatedAt            time.Time               `json:"updatedAt"`
 }
 
 // GetId returns PostCollectionReferenceFields.Id, and is useful for accessing the field via an interface.
@@ -5896,6 +6305,11 @@ func (v *PostCollectionReferenceFields) GetCreatedAt() time.Time { return v.Crea
 
 // GetDescription returns PostCollectionReferenceFields.Description, and is useful for accessing the field via an interface.
 func (v *PostCollectionReferenceFields) GetDescription() string { return v.Description }
+
+// GetDefaultSortingMethod returns PostCollectionReferenceFields.DefaultSortingMethod, and is useful for accessing the field via an interface.
+func (v *PostCollectionReferenceFields) GetDefaultSortingMethod() PostCollectionPostOrder {
+	return v.DefaultSortingMethod
+}
 
 // GetFollowLevel returns PostCollectionReferenceFields.FollowLevel, and is useful for accessing the field via an interface.
 func (v *PostCollectionReferenceFields) GetFollowLevel() FollowLevel { return v.FollowLevel }
@@ -6108,6 +6522,11 @@ func (v *PostCollectionSearchResultFieldsPostCollection) GetDescription() string
 	return v.PostCollectionFields.Description
 }
 
+// GetDefaultSortingMethod returns PostCollectionSearchResultFieldsPostCollection.DefaultSortingMethod, and is useful for accessing the field via an interface.
+func (v *PostCollectionSearchResultFieldsPostCollection) GetDefaultSortingMethod() PostCollectionPostOrder {
+	return v.PostCollectionFields.DefaultSortingMethod
+}
+
 // GetFollowLevel returns PostCollectionSearchResultFieldsPostCollection.FollowLevel, and is useful for accessing the field via an interface.
 func (v *PostCollectionSearchResultFieldsPostCollection) GetFollowLevel() FollowLevel {
 	return v.PostCollectionFields.FollowLevel
@@ -6174,6 +6593,8 @@ type __premarshalPostCollectionSearchResultFieldsPostCollection struct {
 
 	Description string `json:"description"`
 
+	DefaultSortingMethod PostCollectionPostOrder `json:"defaultSortingMethod"`
+
 	FollowLevel FollowLevel `json:"followLevel"`
 
 	PostCount int `json:"postCount"`
@@ -6203,6 +6624,7 @@ func (v *PostCollectionSearchResultFieldsPostCollection) __premarshalJSON() (*__
 	retval.CoverMediaID = v.PostCollectionFields.CoverMediaID
 	retval.CreatedAt = v.PostCollectionFields.CreatedAt
 	retval.Description = v.PostCollectionFields.Description
+	retval.DefaultSortingMethod = v.PostCollectionFields.DefaultSortingMethod
 	retval.FollowLevel = v.PostCollectionFields.FollowLevel
 	retval.PostCount = v.PostCollectionFields.PostCount
 	retval.Title = v.PostCollectionFields.Title
@@ -6251,6 +6673,9 @@ func (v *PostConnectionFieldsEdgesPost) GetAuthorID() string { return v.PostFiel
 
 // GetContent returns PostConnectionFieldsEdgesPost.Content, and is useful for accessing the field via an interface.
 func (v *PostConnectionFieldsEdgesPost) GetContent() string { return v.PostFields.Content }
+
+// GetIsAIContent returns PostConnectionFieldsEdgesPost.IsAIContent, and is useful for accessing the field via an interface.
+func (v *PostConnectionFieldsEdgesPost) GetIsAIContent() bool { return v.PostFields.IsAIContent }
 
 // GetCreatedAt returns PostConnectionFieldsEdgesPost.CreatedAt, and is useful for accessing the field via an interface.
 func (v *PostConnectionFieldsEdgesPost) GetCreatedAt() time.Time { return v.PostFields.CreatedAt }
@@ -6338,6 +6763,8 @@ type __premarshalPostConnectionFieldsEdgesPost struct {
 
 	Content string `json:"content"`
 
+	IsAIContent bool `json:"isAIContent"`
+
 	CreatedAt time.Time `json:"createdAt"`
 
 	ParentPostId string `json:"parentPostId"`
@@ -6377,6 +6804,7 @@ func (v *PostConnectionFieldsEdgesPost) __premarshalJSON() (*__premarshalPostCon
 	retval.Id = v.PostFields.Id
 	retval.AuthorID = v.PostFields.AuthorID
 	retval.Content = v.PostFields.Content
+	retval.IsAIContent = v.PostFields.IsAIContent
 	retval.CreatedAt = v.PostFields.CreatedAt
 	retval.ParentPostId = v.PostFields.ParentPostId
 	retval.CommentCount = v.PostFields.CommentCount
@@ -6484,6 +6912,11 @@ func (v *PostCreatedByAuthorPostCreatedByAuthorPost) GetAuthorID() string {
 // GetContent returns PostCreatedByAuthorPostCreatedByAuthorPost.Content, and is useful for accessing the field via an interface.
 func (v *PostCreatedByAuthorPostCreatedByAuthorPost) GetContent() string { return v.PostFields.Content }
 
+// GetIsAIContent returns PostCreatedByAuthorPostCreatedByAuthorPost.IsAIContent, and is useful for accessing the field via an interface.
+func (v *PostCreatedByAuthorPostCreatedByAuthorPost) GetIsAIContent() bool {
+	return v.PostFields.IsAIContent
+}
+
 // GetCreatedAt returns PostCreatedByAuthorPostCreatedByAuthorPost.CreatedAt, and is useful for accessing the field via an interface.
 func (v *PostCreatedByAuthorPostCreatedByAuthorPost) GetCreatedAt() time.Time {
 	return v.PostFields.CreatedAt
@@ -6576,6 +7009,8 @@ type __premarshalPostCreatedByAuthorPostCreatedByAuthorPost struct {
 
 	Content string `json:"content"`
 
+	IsAIContent bool `json:"isAIContent"`
+
 	CreatedAt time.Time `json:"createdAt"`
 
 	ParentPostId string `json:"parentPostId"`
@@ -6615,6 +7050,7 @@ func (v *PostCreatedByAuthorPostCreatedByAuthorPost) __premarshalJSON() (*__prem
 	retval.Id = v.PostFields.Id
 	retval.AuthorID = v.PostFields.AuthorID
 	retval.Content = v.PostFields.Content
+	retval.IsAIContent = v.PostFields.IsAIContent
 	retval.CreatedAt = v.PostFields.CreatedAt
 	retval.ParentPostId = v.PostFields.ParentPostId
 	retval.CommentCount = v.PostFields.CommentCount
@@ -6632,9 +7068,9 @@ func (v *PostCreatedByAuthorPostCreatedByAuthorPost) __premarshalJSON() (*__prem
 
 // PostCreatedByAuthorResponse is returned by PostCreatedByAuthor on success.
 type PostCreatedByAuthorResponse struct {
-	// Subscribe to posts created by a specific author.
+	// Subscribe to posts created or reposted by a specific profile.
 	//
-	// - `postType`: `POST` only streams top-level posts, `REPLY` only streams replies, and omitting it streams both.
+	// - `postType`: `POST` streams top-level posts, `REPLY` streams replies, and `REPOST` streams reposted posts. Omitting it streams top-level posts and replies.
 	PostCreatedByAuthor PostCreatedByAuthorPostCreatedByAuthorPost `json:"postCreatedByAuthor"`
 }
 
@@ -6659,6 +7095,11 @@ func (v *PostCreatedInCollectionPostCreatedInCollectionPost) GetAuthorID() strin
 // GetContent returns PostCreatedInCollectionPostCreatedInCollectionPost.Content, and is useful for accessing the field via an interface.
 func (v *PostCreatedInCollectionPostCreatedInCollectionPost) GetContent() string {
 	return v.PostFields.Content
+}
+
+// GetIsAIContent returns PostCreatedInCollectionPostCreatedInCollectionPost.IsAIContent, and is useful for accessing the field via an interface.
+func (v *PostCreatedInCollectionPostCreatedInCollectionPost) GetIsAIContent() bool {
+	return v.PostFields.IsAIContent
 }
 
 // GetCreatedAt returns PostCreatedInCollectionPostCreatedInCollectionPost.CreatedAt, and is useful for accessing the field via an interface.
@@ -6753,6 +7194,8 @@ type __premarshalPostCreatedInCollectionPostCreatedInCollectionPost struct {
 
 	Content string `json:"content"`
 
+	IsAIContent bool `json:"isAIContent"`
+
 	CreatedAt time.Time `json:"createdAt"`
 
 	ParentPostId string `json:"parentPostId"`
@@ -6792,6 +7235,7 @@ func (v *PostCreatedInCollectionPostCreatedInCollectionPost) __premarshalJSON() 
 	retval.Id = v.PostFields.Id
 	retval.AuthorID = v.PostFields.AuthorID
 	retval.Content = v.PostFields.Content
+	retval.IsAIContent = v.PostFields.IsAIContent
 	retval.CreatedAt = v.PostFields.CreatedAt
 	retval.ParentPostId = v.PostFields.ParentPostId
 	retval.CommentCount = v.PostFields.CommentCount
@@ -7029,6 +7473,11 @@ func (v *PostDraftFieldsPostRequestsMonoPostDraft) GetContent() string {
 	return v.MonoPostDraftFields.Content
 }
 
+// GetIsAIContent returns PostDraftFieldsPostRequestsMonoPostDraft.IsAIContent, and is useful for accessing the field via an interface.
+func (v *PostDraftFieldsPostRequestsMonoPostDraft) GetIsAIContent() bool {
+	return v.MonoPostDraftFields.IsAIContent
+}
+
 // GetAttachmentIds returns PostDraftFieldsPostRequestsMonoPostDraft.AttachmentIds, and is useful for accessing the field via an interface.
 func (v *PostDraftFieldsPostRequestsMonoPostDraft) GetAttachmentIds() []MonoPostDraftFieldsAttachmentIdsAttachmentID {
 	return v.MonoPostDraftFields.AttachmentIds
@@ -7082,6 +7531,8 @@ func (v *PostDraftFieldsPostRequestsMonoPostDraft) UnmarshalJSON(b []byte) error
 type __premarshalPostDraftFieldsPostRequestsMonoPostDraft struct {
 	Content string `json:"content"`
 
+	IsAIContent bool `json:"isAIContent"`
+
 	AttachmentIds []MonoPostDraftFieldsAttachmentIdsAttachmentID `json:"attachmentIds"`
 
 	Attachments []MonoPostDraftFieldsAttachmentsAttachment `json:"attachments"`
@@ -7105,6 +7556,7 @@ func (v *PostDraftFieldsPostRequestsMonoPostDraft) __premarshalJSON() (*__premar
 	var retval __premarshalPostDraftFieldsPostRequestsMonoPostDraft
 
 	retval.Content = v.MonoPostDraftFields.Content
+	retval.IsAIContent = v.MonoPostDraftFields.IsAIContent
 	retval.AttachmentIds = v.MonoPostDraftFields.AttachmentIds
 	retval.Attachments = v.MonoPostDraftFields.Attachments
 	retval.PostCollectionIds = v.MonoPostDraftFields.PostCollectionIds
@@ -7125,6 +7577,7 @@ type PostFields struct {
 	Id                      string                                     `json:"id"`
 	AuthorID                string                                     `json:"authorID"`
 	Content                 string                                     `json:"content"`
+	IsAIContent             bool                                       `json:"isAIContent"`
 	CreatedAt               time.Time                                  `json:"createdAt"`
 	ParentPostId            string                                     `json:"parentPostId"`
 	CommentCount            int                                        `json:"commentCount"`
@@ -7147,6 +7600,9 @@ func (v *PostFields) GetAuthorID() string { return v.AuthorID }
 
 // GetContent returns PostFields.Content, and is useful for accessing the field via an interface.
 func (v *PostFields) GetContent() string { return v.Content }
+
+// GetIsAIContent returns PostFields.IsAIContent, and is useful for accessing the field via an interface.
+func (v *PostFields) GetIsAIContent() bool { return v.IsAIContent }
 
 // GetCreatedAt returns PostFields.CreatedAt, and is useful for accessing the field via an interface.
 func (v *PostFields) GetCreatedAt() time.Time { return v.CreatedAt }
@@ -7486,6 +7942,11 @@ func (v *PostFieldsPostCollectionsPostCollection) GetDescription() string {
 	return v.PostCollectionReferenceFields.Description
 }
 
+// GetDefaultSortingMethod returns PostFieldsPostCollectionsPostCollection.DefaultSortingMethod, and is useful for accessing the field via an interface.
+func (v *PostFieldsPostCollectionsPostCollection) GetDefaultSortingMethod() PostCollectionPostOrder {
+	return v.PostCollectionReferenceFields.DefaultSortingMethod
+}
+
 // GetFollowLevel returns PostFieldsPostCollectionsPostCollection.FollowLevel, and is useful for accessing the field via an interface.
 func (v *PostFieldsPostCollectionsPostCollection) GetFollowLevel() FollowLevel {
 	return v.PostCollectionReferenceFields.FollowLevel
@@ -7542,6 +8003,8 @@ type __premarshalPostFieldsPostCollectionsPostCollection struct {
 
 	Description string `json:"description"`
 
+	DefaultSortingMethod PostCollectionPostOrder `json:"defaultSortingMethod"`
+
 	FollowLevel FollowLevel `json:"followLevel"`
 
 	PostCount int `json:"postCount"`
@@ -7567,6 +8030,7 @@ func (v *PostFieldsPostCollectionsPostCollection) __premarshalJSON() (*__premars
 	retval.CoverMediaID = v.PostCollectionReferenceFields.CoverMediaID
 	retval.CreatedAt = v.PostCollectionReferenceFields.CreatedAt
 	retval.Description = v.PostCollectionReferenceFields.Description
+	retval.DefaultSortingMethod = v.PostCollectionReferenceFields.DefaultSortingMethod
 	retval.FollowLevel = v.PostCollectionReferenceFields.FollowLevel
 	retval.PostCount = v.PostCollectionReferenceFields.PostCount
 	retval.Title = v.PostCollectionReferenceFields.Title
@@ -8193,6 +8657,7 @@ type PostReferenceFields struct {
 	Id           string    `json:"id"`
 	AuthorID     string    `json:"authorID"`
 	Content      string    `json:"content"`
+	IsAIContent  bool      `json:"isAIContent"`
 	CreatedAt    time.Time `json:"createdAt"`
 	ParentPostId string    `json:"parentPostId"`
 	CommentCount int       `json:"commentCount"`
@@ -8207,6 +8672,9 @@ func (v *PostReferenceFields) GetAuthorID() string { return v.AuthorID }
 // GetContent returns PostReferenceFields.Content, and is useful for accessing the field via an interface.
 func (v *PostReferenceFields) GetContent() string { return v.Content }
 
+// GetIsAIContent returns PostReferenceFields.IsAIContent, and is useful for accessing the field via an interface.
+func (v *PostReferenceFields) GetIsAIContent() bool { return v.IsAIContent }
+
 // GetCreatedAt returns PostReferenceFields.CreatedAt, and is useful for accessing the field via an interface.
 func (v *PostReferenceFields) GetCreatedAt() time.Time { return v.CreatedAt }
 
@@ -8216,16 +8684,43 @@ func (v *PostReferenceFields) GetParentPostId() string { return v.ParentPostId }
 // GetCommentCount returns PostReferenceFields.CommentCount, and is useful for accessing the field via an interface.
 func (v *PostReferenceFields) GetCommentCount() int { return v.CommentCount }
 
+type PostSearchFilterInput struct {
+	AuthorID string `json:"authorID,omitempty"`
+	// Date-only lower bound in RFC3339; the time portion is ignored, and the date itself is included.
+	CreatedAfter *time.Time `json:"createdAfter,omitempty"`
+	// Date-only upper bound in RFC3339; the time portion is ignored, and the date itself is included.
+	CreatedBefore     *time.Time `json:"createdBefore,omitempty"`
+	PostCollectionIDs []string   `json:"postCollectionIDs,omitempty"`
+	Type              PostType   `json:"type,omitempty"`
+}
+
+// GetAuthorID returns PostSearchFilterInput.AuthorID, and is useful for accessing the field via an interface.
+func (v *PostSearchFilterInput) GetAuthorID() string { return v.AuthorID }
+
+// GetCreatedAfter returns PostSearchFilterInput.CreatedAfter, and is useful for accessing the field via an interface.
+func (v *PostSearchFilterInput) GetCreatedAfter() *time.Time { return v.CreatedAfter }
+
+// GetCreatedBefore returns PostSearchFilterInput.CreatedBefore, and is useful for accessing the field via an interface.
+func (v *PostSearchFilterInput) GetCreatedBefore() *time.Time { return v.CreatedBefore }
+
+// GetPostCollectionIDs returns PostSearchFilterInput.PostCollectionIDs, and is useful for accessing the field via an interface.
+func (v *PostSearchFilterInput) GetPostCollectionIDs() []string { return v.PostCollectionIDs }
+
+// GetType returns PostSearchFilterInput.Type, and is useful for accessing the field via an interface.
+func (v *PostSearchFilterInput) GetType() PostType { return v.Type }
+
 type PostType string
 
 const (
-	PostTypePost  PostType = "POST"
-	PostTypeReply PostType = "REPLY"
+	PostTypePost   PostType = "POST"
+	PostTypeReply  PostType = "REPLY"
+	PostTypeRepost PostType = "REPOST"
 )
 
 var AllPostType = []PostType{
 	PostTypePost,
 	PostTypeReply,
+	PostTypeRepost,
 }
 
 // PostUpdatedPostUpdatedPost includes the requested fields of the GraphQL type Post.
@@ -8241,6 +8736,9 @@ func (v *PostUpdatedPostUpdatedPost) GetAuthorID() string { return v.PostFields.
 
 // GetContent returns PostUpdatedPostUpdatedPost.Content, and is useful for accessing the field via an interface.
 func (v *PostUpdatedPostUpdatedPost) GetContent() string { return v.PostFields.Content }
+
+// GetIsAIContent returns PostUpdatedPostUpdatedPost.IsAIContent, and is useful for accessing the field via an interface.
+func (v *PostUpdatedPostUpdatedPost) GetIsAIContent() bool { return v.PostFields.IsAIContent }
 
 // GetCreatedAt returns PostUpdatedPostUpdatedPost.CreatedAt, and is useful for accessing the field via an interface.
 func (v *PostUpdatedPostUpdatedPost) GetCreatedAt() time.Time { return v.PostFields.CreatedAt }
@@ -8326,6 +8824,8 @@ type __premarshalPostUpdatedPostUpdatedPost struct {
 
 	Content string `json:"content"`
 
+	IsAIContent bool `json:"isAIContent"`
+
 	CreatedAt time.Time `json:"createdAt"`
 
 	ParentPostId string `json:"parentPostId"`
@@ -8365,6 +8865,7 @@ func (v *PostUpdatedPostUpdatedPost) __premarshalJSON() (*__premarshalPostUpdate
 	retval.Id = v.PostFields.Id
 	retval.AuthorID = v.PostFields.AuthorID
 	retval.Content = v.PostFields.Content
+	retval.IsAIContent = v.PostFields.IsAIContent
 	retval.CreatedAt = v.PostFields.CreatedAt
 	retval.ParentPostId = v.PostFields.ParentPostId
 	retval.CommentCount = v.PostFields.CommentCount
@@ -8505,6 +9006,11 @@ func (v *ProfileConnectionFieldsEdgesProfile) GetProfileMediaId() string {
 // GetViewerId returns ProfileConnectionFieldsEdgesProfile.ViewerId, and is useful for accessing the field via an interface.
 func (v *ProfileConnectionFieldsEdgesProfile) GetViewerId() string { return v.ProfileFields.ViewerId }
 
+// GetExternal returns ProfileConnectionFieldsEdgesProfile.External, and is useful for accessing the field via an interface.
+func (v *ProfileConnectionFieldsEdgesProfile) GetExternal() ProfileFieldsExternalProfileExternalInfo {
+	return v.ProfileFields.External
+}
+
 // GetBlockingStatus returns ProfileConnectionFieldsEdgesProfile.BlockingStatus, and is useful for accessing the field via an interface.
 func (v *ProfileConnectionFieldsEdgesProfile) GetBlockingStatus() ProfileFieldsBlockingStatusBlockStatusInfo {
 	return v.ProfileFields.BlockingStatus
@@ -8583,6 +9089,8 @@ type __premarshalProfileConnectionFieldsEdgesProfile struct {
 
 	ViewerId string `json:"viewerId"`
 
+	External ProfileFieldsExternalProfileExternalInfo `json:"external"`
+
 	BlockingStatus ProfileFieldsBlockingStatusBlockStatusInfo `json:"blockingStatus"`
 
 	PinnedPostCollectionId string `json:"pinnedPostCollectionId"`
@@ -8618,6 +9126,7 @@ func (v *ProfileConnectionFieldsEdgesProfile) __premarshalJSON() (*__premarshalP
 	retval.ProfileEmoji = v.ProfileFields.ProfileEmoji
 	retval.ProfileMediaId = v.ProfileFields.ProfileMediaId
 	retval.ViewerId = v.ProfileFields.ViewerId
+	retval.External = v.ProfileFields.External
 	retval.BlockingStatus = v.ProfileFields.BlockingStatus
 	retval.PinnedPostCollectionId = v.ProfileFields.PinnedPostCollectionId
 	retval.PinnedPostCollection = v.ProfileFields.PinnedPostCollection
@@ -8706,6 +9215,7 @@ type ProfileFields struct {
 	ProfileEmoji           string                                     `json:"profileEmoji"`
 	ProfileMediaId         string                                     `json:"profileMediaId"`
 	ViewerId               string                                     `json:"viewerId"`
+	External               ProfileFieldsExternalProfileExternalInfo   `json:"external"`
 	BlockingStatus         ProfileFieldsBlockingStatusBlockStatusInfo `json:"blockingStatus"`
 	PinnedPostCollectionId string                                     `json:"pinnedPostCollectionId"`
 	PinnedPostCollection   ProfileFieldsPinnedPostCollection          `json:"pinnedPostCollection"`
@@ -8748,6 +9258,9 @@ func (v *ProfileFields) GetProfileMediaId() string { return v.ProfileMediaId }
 
 // GetViewerId returns ProfileFields.ViewerId, and is useful for accessing the field via an interface.
 func (v *ProfileFields) GetViewerId() string { return v.ViewerId }
+
+// GetExternal returns ProfileFields.External, and is useful for accessing the field via an interface.
+func (v *ProfileFields) GetExternal() ProfileFieldsExternalProfileExternalInfo { return v.External }
 
 // GetBlockingStatus returns ProfileFields.BlockingStatus, and is useful for accessing the field via an interface.
 func (v *ProfileFields) GetBlockingStatus() ProfileFieldsBlockingStatusBlockStatusInfo {
@@ -8837,6 +9350,271 @@ func (v *ProfileFieldsBlockingStatusBlockStatusInfo) __premarshalJSON() (*__prem
 	return &retval, nil
 }
 
+// ProfileFieldsExternalProfileExternalInfo includes the requested fields of the GraphQL type ProfileExternalInfo.
+type ProfileFieldsExternalProfileExternalInfo struct {
+	Edges []ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdge `json:"edges"`
+}
+
+// GetEdges returns ProfileFieldsExternalProfileExternalInfo.Edges, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfo) GetEdges() []ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdge {
+	return v.Edges
+}
+
+// ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdge includes the requested fields of the GraphQL type ProfileExternalEdge.
+type ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdge struct {
+	Type ExternalProfileProvider                                                                 `json:"type"`
+	Edge ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink `json:"edge"`
+}
+
+// GetType returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdge.Type, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdge) GetType() ExternalProfileProvider {
+	return v.Type
+}
+
+// GetEdge returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdge.Edge, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdge) GetEdge() ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink {
+	return v.Edge
+}
+
+// ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink includes the requested fields of the GraphQL type ProfileExternalLink.
+type ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink struct {
+	Id       string                                                                                        `json:"id"`
+	Provider ExternalProfileProvider                                                                       `json:"provider"`
+	Handle   string                                                                                        `json:"handle"`
+	Detail   ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail `json:"-"`
+}
+
+// GetId returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink.Id, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink) GetId() string {
+	return v.Id
+}
+
+// GetProvider returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink.Provider, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink) GetProvider() ExternalProfileProvider {
+	return v.Provider
+}
+
+// GetHandle returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink.Handle, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink) GetHandle() string {
+	return v.Handle
+}
+
+// GetDetail returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink.Detail, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink) GetDetail() ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail {
+	return v.Detail
+}
+
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink
+		Detail json.RawMessage `json:"detail"`
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	{
+		dst := &v.Detail
+		src := firstPass.Detail
+		if len(src) != 0 && string(src) != "null" {
+			err = __unmarshalProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail(
+				src, dst)
+			if err != nil {
+				return fmt.Errorf(
+					"unable to unmarshal ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink.Detail: %w", err)
+			}
+		}
+	}
+	return nil
+}
+
+type __premarshalProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink struct {
+	Id string `json:"id"`
+
+	Provider ExternalProfileProvider `json:"provider"`
+
+	Handle string `json:"handle"`
+
+	Detail json.RawMessage `json:"detail"`
+}
+
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink) __premarshalJSON() (*__premarshalProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink, error) {
+	var retval __premarshalProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink
+
+	retval.Id = v.Id
+	retval.Provider = v.Provider
+	retval.Handle = v.Handle
+	{
+
+		dst := &retval.Detail
+		src := v.Detail
+		var err error
+		*dst, err = __marshalProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail(
+			&src)
+		if err != nil {
+			return nil, fmt.Errorf(
+				"unable to marshal ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLink.Detail: %w", err)
+		}
+	}
+	return &retval, nil
+}
+
+// ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail includes the requested fields of the GraphQL interface ProfileExternalLinkDetail.
+//
+// ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail is implemented by the following types:
+// ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail
+type ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail interface {
+	implementsGraphQLInterfaceProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail()
+	// GetTypename returns the receiver's concrete GraphQL type-name (see interface doc for possible values).
+	GetTypename() string
+}
+
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail) implementsGraphQLInterfaceProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail() {
+}
+
+func __unmarshalProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail(b []byte, v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail) error {
+	if string(b) == "null" {
+		return nil
+	}
+
+	var tn struct {
+		TypeName string `json:"__typename"`
+	}
+	err := json.Unmarshal(b, &tn)
+	if err != nil {
+		return err
+	}
+
+	switch tn.TypeName {
+	case "ProfileExternalLinkTwitchDetail":
+		*v = new(ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail)
+		return json.Unmarshal(b, *v)
+	case "":
+		return fmt.Errorf(
+			"response was missing ProfileExternalLinkDetail.__typename")
+	default:
+		return fmt.Errorf(
+			`unexpected concrete type for ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail: "%v"`, tn.TypeName)
+	}
+}
+
+func __marshalProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail(v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail) ([]byte, error) {
+
+	var typename string
+	switch v := (*v).(type) {
+	case *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail:
+		typename = "ProfileExternalLinkTwitchDetail"
+
+		result := struct {
+			TypeName string `json:"__typename"`
+			*ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail
+		}{typename, v}
+		return json.Marshal(result)
+	case nil:
+		return []byte("null"), nil
+	default:
+		return nil, fmt.Errorf(
+			`unexpected concrete type for ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetail: "%T"`, v)
+	}
+}
+
+// ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail includes the requested fields of the GraphQL type ProfileExternalLinkTwitchDetail.
+type ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail struct {
+	Typename     string                                                                                                                                                     `json:"__typename"`
+	Id           string                                                                                                                                                     `json:"id"`
+	Provider     ExternalProfileProvider                                                                                                                                    `json:"provider"`
+	Handle       string                                                                                                                                                     `json:"handle"`
+	DisplayName  string                                                                                                                                                     `json:"displayName"`
+	StreamStatus ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus `json:"streamStatus"`
+}
+
+// GetTypename returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail.Typename, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail) GetTypename() string {
+	return v.Typename
+}
+
+// GetId returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail.Id, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail) GetId() string {
+	return v.Id
+}
+
+// GetProvider returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail.Provider, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail) GetProvider() ExternalProfileProvider {
+	return v.Provider
+}
+
+// GetHandle returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail.Handle, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail) GetHandle() string {
+	return v.Handle
+}
+
+// GetDisplayName returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail.DisplayName, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail) GetDisplayName() string {
+	return v.DisplayName
+}
+
+// GetStreamStatus returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail.StreamStatus, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail) GetStreamStatus() ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus {
+	return v.StreamStatus
+}
+
+// ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus includes the requested fields of the GraphQL type TwitchStreamStatus.
+type ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus struct {
+	AccountID    string    `json:"accountID"`
+	TwitchUserID string    `json:"twitchUserID"`
+	IsLive       bool      `json:"isLive"`
+	Title        string    `json:"title"`
+	GameName     string    `json:"gameName"`
+	StartedAt    time.Time `json:"startedAt"`
+}
+
+// GetAccountID returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus.AccountID, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus) GetAccountID() string {
+	return v.AccountID
+}
+
+// GetTwitchUserID returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus.TwitchUserID, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus) GetTwitchUserID() string {
+	return v.TwitchUserID
+}
+
+// GetIsLive returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus.IsLive, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus) GetIsLive() bool {
+	return v.IsLive
+}
+
+// GetTitle returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus.Title, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus) GetTitle() string {
+	return v.Title
+}
+
+// GetGameName returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus.GameName, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus) GetGameName() string {
+	return v.GameName
+}
+
+// GetStartedAt returns ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus.StartedAt, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetailStreamStatusTwitchStreamStatus) GetStartedAt() time.Time {
+	return v.StartedAt
+}
+
 // ProfileFieldsPinnedPostCollection includes the requested fields of the GraphQL type PostCollection.
 type ProfileFieldsPinnedPostCollection struct {
 	PostCollectionReferenceFields `json:"-"`
@@ -8863,6 +9641,11 @@ func (v *ProfileFieldsPinnedPostCollection) GetCreatedAt() time.Time {
 // GetDescription returns ProfileFieldsPinnedPostCollection.Description, and is useful for accessing the field via an interface.
 func (v *ProfileFieldsPinnedPostCollection) GetDescription() string {
 	return v.PostCollectionReferenceFields.Description
+}
+
+// GetDefaultSortingMethod returns ProfileFieldsPinnedPostCollection.DefaultSortingMethod, and is useful for accessing the field via an interface.
+func (v *ProfileFieldsPinnedPostCollection) GetDefaultSortingMethod() PostCollectionPostOrder {
+	return v.PostCollectionReferenceFields.DefaultSortingMethod
 }
 
 // GetFollowLevel returns ProfileFieldsPinnedPostCollection.FollowLevel, and is useful for accessing the field via an interface.
@@ -8921,6 +9704,8 @@ type __premarshalProfileFieldsPinnedPostCollection struct {
 
 	Description string `json:"description"`
 
+	DefaultSortingMethod PostCollectionPostOrder `json:"defaultSortingMethod"`
+
 	FollowLevel FollowLevel `json:"followLevel"`
 
 	PostCount int `json:"postCount"`
@@ -8946,6 +9731,7 @@ func (v *ProfileFieldsPinnedPostCollection) __premarshalJSON() (*__premarshalPro
 	retval.CoverMediaID = v.PostCollectionReferenceFields.CoverMediaID
 	retval.CreatedAt = v.PostCollectionReferenceFields.CreatedAt
 	retval.Description = v.PostCollectionReferenceFields.Description
+	retval.DefaultSortingMethod = v.PostCollectionReferenceFields.DefaultSortingMethod
 	retval.FollowLevel = v.PostCollectionReferenceFields.FollowLevel
 	retval.PostCount = v.PostCollectionReferenceFields.PostCount
 	retval.Title = v.PostCollectionReferenceFields.Title
@@ -9250,6 +10036,17 @@ func (v *ProfileReferenceFields) GetProfileEmoji() string { return v.ProfileEmoj
 
 // GetProfileMediaId returns ProfileReferenceFields.ProfileMediaId, and is useful for accessing the field via an interface.
 func (v *ProfileReferenceFields) GetProfileMediaId() string { return v.ProfileMediaId }
+
+type ProfileSearchFilterInput struct {
+	FollowedByIDs []string `json:"followedByIDs"`
+	FollowingIDs  []string `json:"followingIDs"`
+}
+
+// GetFollowedByIDs returns ProfileSearchFilterInput.FollowedByIDs, and is useful for accessing the field via an interface.
+func (v *ProfileSearchFilterInput) GetFollowedByIDs() []string { return v.FollowedByIDs }
+
+// GetFollowingIDs returns ProfileSearchFilterInput.FollowingIDs, and is useful for accessing the field via an interface.
+func (v *ProfileSearchFilterInput) GetFollowingIDs() []string { return v.FollowingIDs }
 
 // ProfileTagConnectionFields includes the GraphQL fields of ProfileTagConnection requested by the fragment ProfileTagConnectionFields.
 type ProfileTagConnectionFields struct {
@@ -9810,6 +10607,11 @@ func (v *ReplyCreatedUnderRootPostReplyCreatedUnderRootPost) GetContent() string
 	return v.PostFields.Content
 }
 
+// GetIsAIContent returns ReplyCreatedUnderRootPostReplyCreatedUnderRootPost.IsAIContent, and is useful for accessing the field via an interface.
+func (v *ReplyCreatedUnderRootPostReplyCreatedUnderRootPost) GetIsAIContent() bool {
+	return v.PostFields.IsAIContent
+}
+
 // GetCreatedAt returns ReplyCreatedUnderRootPostReplyCreatedUnderRootPost.CreatedAt, and is useful for accessing the field via an interface.
 func (v *ReplyCreatedUnderRootPostReplyCreatedUnderRootPost) GetCreatedAt() time.Time {
 	return v.PostFields.CreatedAt
@@ -9902,6 +10704,8 @@ type __premarshalReplyCreatedUnderRootPostReplyCreatedUnderRootPost struct {
 
 	Content string `json:"content"`
 
+	IsAIContent bool `json:"isAIContent"`
+
 	CreatedAt time.Time `json:"createdAt"`
 
 	ParentPostId string `json:"parentPostId"`
@@ -9941,6 +10745,7 @@ func (v *ReplyCreatedUnderRootPostReplyCreatedUnderRootPost) __premarshalJSON() 
 	retval.Id = v.PostFields.Id
 	retval.AuthorID = v.PostFields.AuthorID
 	retval.Content = v.PostFields.Content
+	retval.IsAIContent = v.PostFields.IsAIContent
 	retval.CreatedAt = v.PostFields.CreatedAt
 	retval.ParentPostId = v.PostFields.ParentPostId
 	retval.CommentCount = v.PostFields.CommentCount
@@ -10039,6 +10844,669 @@ func (v *SearchPostCollectionsSearchPostCollectionsPostCollectionSearchPage) __p
 
 	retval.PostCollections = v.PostCollectionSearchPageFields.PostCollections
 	retval.PageInfo = v.PostCollectionSearchPageFields.PageInfo
+	return &retval, nil
+}
+
+// SearchPostsResponse is returned by SearchPosts on success.
+type SearchPostsResponse struct {
+	// Search posts by a text query with pagination. `REPOST` returns an empty result.
+	SearchPosts SearchPostsSearchPostsPostSearchPage `json:"searchPosts"`
+}
+
+// GetSearchPosts returns SearchPostsResponse.SearchPosts, and is useful for accessing the field via an interface.
+func (v *SearchPostsResponse) GetSearchPosts() SearchPostsSearchPostsPostSearchPage {
+	return v.SearchPosts
+}
+
+// SearchPostsSearchPostsPostSearchPage includes the requested fields of the GraphQL type PostSearchPage.
+type SearchPostsSearchPostsPostSearchPage struct {
+	Posts    []SearchPostsSearchPostsPostSearchPagePostsPostSearchResult `json:"posts"`
+	PageInfo SearchPostsSearchPostsPostSearchPagePageInfo                `json:"pageInfo"`
+}
+
+// GetPosts returns SearchPostsSearchPostsPostSearchPage.Posts, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPage) GetPosts() []SearchPostsSearchPostsPostSearchPagePostsPostSearchResult {
+	return v.Posts
+}
+
+// GetPageInfo returns SearchPostsSearchPostsPostSearchPage.PageInfo, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPage) GetPageInfo() SearchPostsSearchPostsPostSearchPagePageInfo {
+	return v.PageInfo
+}
+
+// SearchPostsSearchPostsPostSearchPagePageInfo includes the requested fields of the GraphQL type PageInfo.
+type SearchPostsSearchPostsPostSearchPagePageInfo struct {
+	PageInfoFields `json:"-"`
+}
+
+// GetEndCursor returns SearchPostsSearchPostsPostSearchPagePageInfo.EndCursor, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePageInfo) GetEndCursor() string {
+	return v.PageInfoFields.EndCursor
+}
+
+// GetHasNextPage returns SearchPostsSearchPostsPostSearchPagePageInfo.HasNextPage, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePageInfo) GetHasNextPage() bool {
+	return v.PageInfoFields.HasNextPage
+}
+
+// GetTotalCount returns SearchPostsSearchPostsPostSearchPagePageInfo.TotalCount, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePageInfo) GetTotalCount() int {
+	return v.PageInfoFields.TotalCount
+}
+
+func (v *SearchPostsSearchPostsPostSearchPagePageInfo) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SearchPostsSearchPostsPostSearchPagePageInfo
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SearchPostsSearchPostsPostSearchPagePageInfo = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PageInfoFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalSearchPostsSearchPostsPostSearchPagePageInfo struct {
+	EndCursor string `json:"endCursor"`
+
+	HasNextPage bool `json:"hasNextPage"`
+
+	TotalCount int `json:"totalCount"`
+}
+
+func (v *SearchPostsSearchPostsPostSearchPagePageInfo) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SearchPostsSearchPostsPostSearchPagePageInfo) __premarshalJSON() (*__premarshalSearchPostsSearchPostsPostSearchPagePageInfo, error) {
+	var retval __premarshalSearchPostsSearchPostsPostSearchPagePageInfo
+
+	retval.EndCursor = v.PageInfoFields.EndCursor
+	retval.HasNextPage = v.PageInfoFields.HasNextPage
+	retval.TotalCount = v.PageInfoFields.TotalCount
+	return &retval, nil
+}
+
+// SearchPostsSearchPostsPostSearchPagePostsPostSearchResult includes the requested fields of the GraphQL type PostSearchResult.
+type SearchPostsSearchPostsPostSearchPagePostsPostSearchResult struct {
+	Post           SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost `json:"post"`
+	RelevanceScore float64                                                       `json:"relevanceScore"`
+}
+
+// GetPost returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResult.Post, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResult) GetPost() SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost {
+	return v.Post
+}
+
+// GetRelevanceScore returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResult.RelevanceScore, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResult) GetRelevanceScore() float64 {
+	return v.RelevanceScore
+}
+
+// SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost includes the requested fields of the GraphQL type Post.
+type SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost struct {
+	PostFields `json:"-"`
+}
+
+// GetId returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.Id, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetId() string {
+	return v.PostFields.Id
+}
+
+// GetAuthorID returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.AuthorID, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetAuthorID() string {
+	return v.PostFields.AuthorID
+}
+
+// GetContent returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.Content, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetContent() string {
+	return v.PostFields.Content
+}
+
+// GetIsAIContent returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.IsAIContent, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetIsAIContent() bool {
+	return v.PostFields.IsAIContent
+}
+
+// GetCreatedAt returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.CreatedAt, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetCreatedAt() time.Time {
+	return v.PostFields.CreatedAt
+}
+
+// GetParentPostId returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.ParentPostId, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetParentPostId() string {
+	return v.PostFields.ParentPostId
+}
+
+// GetCommentCount returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.CommentCount, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetCommentCount() int {
+	return v.PostFields.CommentCount
+}
+
+// GetLeafAncestorIds returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.LeafAncestorIds, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetLeafAncestorIds() []string {
+	return v.PostFields.LeafAncestorIds
+}
+
+// GetRootAncestorIds returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.RootAncestorIds, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetRootAncestorIds() []string {
+	return v.PostFields.RootAncestorIds
+}
+
+// GetAuthor returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.Author, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetAuthor() PostFieldsAuthorProfile {
+	return v.PostFields.Author
+}
+
+// GetAttachmentIds returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.AttachmentIds, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetAttachmentIds() []PostFieldsAttachmentIdsAttachmentID {
+	return v.PostFields.AttachmentIds
+}
+
+// GetAttachments returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.Attachments, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetAttachments() []PostFieldsAttachmentsAttachment {
+	return v.PostFields.Attachments
+}
+
+// GetPostCollections returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.PostCollections, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetPostCollections() []PostFieldsPostCollectionsPostCollection {
+	return v.PostFields.PostCollections
+}
+
+// GetPostOperationPermission returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.PostOperationPermission, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetPostOperationPermission() PostFieldsPostOperationPermission {
+	return v.PostFields.PostOperationPermission
+}
+
+// GetPostOptions returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.PostOptions, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetPostOptions() PostFieldsPostOptions {
+	return v.PostFields.PostOptions
+}
+
+// GetReactions returns SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost.Reactions, and is useful for accessing the field via an interface.
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) GetReactions() PostFieldsReactionsPostReactionsConnection {
+	return v.PostFields.Reactions
+}
+
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PostFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalSearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost struct {
+	Id string `json:"id"`
+
+	AuthorID string `json:"authorID"`
+
+	Content string `json:"content"`
+
+	IsAIContent bool `json:"isAIContent"`
+
+	CreatedAt time.Time `json:"createdAt"`
+
+	ParentPostId string `json:"parentPostId"`
+
+	CommentCount int `json:"commentCount"`
+
+	LeafAncestorIds []string `json:"leafAncestorIds"`
+
+	RootAncestorIds []string `json:"rootAncestorIds"`
+
+	Author PostFieldsAuthorProfile `json:"author"`
+
+	AttachmentIds []PostFieldsAttachmentIdsAttachmentID `json:"attachmentIds"`
+
+	Attachments []PostFieldsAttachmentsAttachment `json:"attachments"`
+
+	PostCollections []PostFieldsPostCollectionsPostCollection `json:"postCollections"`
+
+	PostOperationPermission PostFieldsPostOperationPermission `json:"postOperationPermission"`
+
+	PostOptions PostFieldsPostOptions `json:"postOptions"`
+
+	Reactions PostFieldsReactionsPostReactionsConnection `json:"reactions"`
+}
+
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost) __premarshalJSON() (*__premarshalSearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost, error) {
+	var retval __premarshalSearchPostsSearchPostsPostSearchPagePostsPostSearchResultPost
+
+	retval.Id = v.PostFields.Id
+	retval.AuthorID = v.PostFields.AuthorID
+	retval.Content = v.PostFields.Content
+	retval.IsAIContent = v.PostFields.IsAIContent
+	retval.CreatedAt = v.PostFields.CreatedAt
+	retval.ParentPostId = v.PostFields.ParentPostId
+	retval.CommentCount = v.PostFields.CommentCount
+	retval.LeafAncestorIds = v.PostFields.LeafAncestorIds
+	retval.RootAncestorIds = v.PostFields.RootAncestorIds
+	retval.Author = v.PostFields.Author
+	retval.AttachmentIds = v.PostFields.AttachmentIds
+	retval.Attachments = v.PostFields.Attachments
+	retval.PostCollections = v.PostFields.PostCollections
+	retval.PostOperationPermission = v.PostFields.PostOperationPermission
+	retval.PostOptions = v.PostFields.PostOptions
+	retval.Reactions = v.PostFields.Reactions
+	return &retval, nil
+}
+
+// SearchProfileTagsResponse is returned by SearchProfileTags on success.
+type SearchProfileTagsResponse struct {
+	// Search the current user's profile tags by name. Blank queries are rejected.
+	SearchProfileTags SearchProfileTagsSearchProfileTagsProfileTagConnection `json:"searchProfileTags"`
+}
+
+// GetSearchProfileTags returns SearchProfileTagsResponse.SearchProfileTags, and is useful for accessing the field via an interface.
+func (v *SearchProfileTagsResponse) GetSearchProfileTags() SearchProfileTagsSearchProfileTagsProfileTagConnection {
+	return v.SearchProfileTags
+}
+
+// SearchProfileTagsSearchProfileTagsProfileTagConnection includes the requested fields of the GraphQL type ProfileTagConnection.
+type SearchProfileTagsSearchProfileTagsProfileTagConnection struct {
+	ProfileTagConnectionFields `json:"-"`
+}
+
+// GetEdges returns SearchProfileTagsSearchProfileTagsProfileTagConnection.Edges, and is useful for accessing the field via an interface.
+func (v *SearchProfileTagsSearchProfileTagsProfileTagConnection) GetEdges() []ProfileTagConnectionFieldsEdgesProfileTag {
+	return v.ProfileTagConnectionFields.Edges
+}
+
+// GetPageInfo returns SearchProfileTagsSearchProfileTagsProfileTagConnection.PageInfo, and is useful for accessing the field via an interface.
+func (v *SearchProfileTagsSearchProfileTagsProfileTagConnection) GetPageInfo() ProfileTagConnectionFieldsPageInfo {
+	return v.ProfileTagConnectionFields.PageInfo
+}
+
+func (v *SearchProfileTagsSearchProfileTagsProfileTagConnection) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SearchProfileTagsSearchProfileTagsProfileTagConnection
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SearchProfileTagsSearchProfileTagsProfileTagConnection = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.ProfileTagConnectionFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalSearchProfileTagsSearchProfileTagsProfileTagConnection struct {
+	Edges []ProfileTagConnectionFieldsEdgesProfileTag `json:"edges"`
+
+	PageInfo ProfileTagConnectionFieldsPageInfo `json:"pageInfo"`
+}
+
+func (v *SearchProfileTagsSearchProfileTagsProfileTagConnection) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SearchProfileTagsSearchProfileTagsProfileTagConnection) __premarshalJSON() (*__premarshalSearchProfileTagsSearchProfileTagsProfileTagConnection, error) {
+	var retval __premarshalSearchProfileTagsSearchProfileTagsProfileTagConnection
+
+	retval.Edges = v.ProfileTagConnectionFields.Edges
+	retval.PageInfo = v.ProfileTagConnectionFields.PageInfo
+	return &retval, nil
+}
+
+// SearchProfilesResponse is returned by SearchProfiles on success.
+type SearchProfilesResponse struct {
+	// Search profiles by a text query with pagination.
+	SearchProfiles SearchProfilesSearchProfilesProfileSearchPage `json:"searchProfiles"`
+}
+
+// GetSearchProfiles returns SearchProfilesResponse.SearchProfiles, and is useful for accessing the field via an interface.
+func (v *SearchProfilesResponse) GetSearchProfiles() SearchProfilesSearchProfilesProfileSearchPage {
+	return v.SearchProfiles
+}
+
+// SearchProfilesSearchProfilesProfileSearchPage includes the requested fields of the GraphQL type ProfileSearchPage.
+type SearchProfilesSearchProfilesProfileSearchPage struct {
+	Profiles []SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResult `json:"profiles"`
+	PageInfo SearchProfilesSearchProfilesProfileSearchPagePageInfo                      `json:"pageInfo"`
+}
+
+// GetProfiles returns SearchProfilesSearchProfilesProfileSearchPage.Profiles, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPage) GetProfiles() []SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResult {
+	return v.Profiles
+}
+
+// GetPageInfo returns SearchProfilesSearchProfilesProfileSearchPage.PageInfo, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPage) GetPageInfo() SearchProfilesSearchProfilesProfileSearchPagePageInfo {
+	return v.PageInfo
+}
+
+// SearchProfilesSearchProfilesProfileSearchPagePageInfo includes the requested fields of the GraphQL type PageInfo.
+type SearchProfilesSearchProfilesProfileSearchPagePageInfo struct {
+	PageInfoFields `json:"-"`
+}
+
+// GetEndCursor returns SearchProfilesSearchProfilesProfileSearchPagePageInfo.EndCursor, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPagePageInfo) GetEndCursor() string {
+	return v.PageInfoFields.EndCursor
+}
+
+// GetHasNextPage returns SearchProfilesSearchProfilesProfileSearchPagePageInfo.HasNextPage, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPagePageInfo) GetHasNextPage() bool {
+	return v.PageInfoFields.HasNextPage
+}
+
+// GetTotalCount returns SearchProfilesSearchProfilesProfileSearchPagePageInfo.TotalCount, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPagePageInfo) GetTotalCount() int {
+	return v.PageInfoFields.TotalCount
+}
+
+func (v *SearchProfilesSearchProfilesProfileSearchPagePageInfo) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SearchProfilesSearchProfilesProfileSearchPagePageInfo
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SearchProfilesSearchProfilesProfileSearchPagePageInfo = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.PageInfoFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalSearchProfilesSearchProfilesProfileSearchPagePageInfo struct {
+	EndCursor string `json:"endCursor"`
+
+	HasNextPage bool `json:"hasNextPage"`
+
+	TotalCount int `json:"totalCount"`
+}
+
+func (v *SearchProfilesSearchProfilesProfileSearchPagePageInfo) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SearchProfilesSearchProfilesProfileSearchPagePageInfo) __premarshalJSON() (*__premarshalSearchProfilesSearchProfilesProfileSearchPagePageInfo, error) {
+	var retval __premarshalSearchProfilesSearchProfilesProfileSearchPagePageInfo
+
+	retval.EndCursor = v.PageInfoFields.EndCursor
+	retval.HasNextPage = v.PageInfoFields.HasNextPage
+	retval.TotalCount = v.PageInfoFields.TotalCount
+	return &retval, nil
+}
+
+// SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResult includes the requested fields of the GraphQL type ProfileSearchResult.
+type SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResult struct {
+	Profile        SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile `json:"profile"`
+	RelevanceScore float64                                                                         `json:"relevanceScore"`
+}
+
+// GetProfile returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResult.Profile, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResult) GetProfile() SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile {
+	return v.Profile
+}
+
+// GetRelevanceScore returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResult.RelevanceScore, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResult) GetRelevanceScore() float64 {
+	return v.RelevanceScore
+}
+
+// SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile includes the requested fields of the GraphQL type Profile.
+type SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile struct {
+	ProfileFields `json:"-"`
+}
+
+// GetId returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.Id, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetId() string {
+	return v.ProfileFields.Id
+}
+
+// GetUsername returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.Username, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetUsername() string {
+	return v.ProfileFields.Username
+}
+
+// GetDisplayName returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.DisplayName, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetDisplayName() string {
+	return v.ProfileFields.DisplayName
+}
+
+// GetBio returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.Bio, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetBio() string {
+	return v.ProfileFields.Bio
+}
+
+// GetJoinedAt returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.JoinedAt, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetJoinedAt() time.Time {
+	return v.ProfileFields.JoinedAt
+}
+
+// GetFollowerCount returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.FollowerCount, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetFollowerCount() int {
+	return v.ProfileFields.FollowerCount
+}
+
+// GetFollowingCount returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.FollowingCount, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetFollowingCount() int {
+	return v.ProfileFields.FollowingCount
+}
+
+// GetPreferInteractionType returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.PreferInteractionType, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetPreferInteractionType() PreferInteractionType {
+	return v.ProfileFields.PreferInteractionType
+}
+
+// GetProfileEmoji returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.ProfileEmoji, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetProfileEmoji() string {
+	return v.ProfileFields.ProfileEmoji
+}
+
+// GetProfileMediaId returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.ProfileMediaId, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetProfileMediaId() string {
+	return v.ProfileFields.ProfileMediaId
+}
+
+// GetViewerId returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.ViewerId, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetViewerId() string {
+	return v.ProfileFields.ViewerId
+}
+
+// GetExternal returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.External, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetExternal() ProfileFieldsExternalProfileExternalInfo {
+	return v.ProfileFields.External
+}
+
+// GetBlockingStatus returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.BlockingStatus, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetBlockingStatus() ProfileFieldsBlockingStatusBlockStatusInfo {
+	return v.ProfileFields.BlockingStatus
+}
+
+// GetPinnedPostCollectionId returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.PinnedPostCollectionId, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetPinnedPostCollectionId() string {
+	return v.ProfileFields.PinnedPostCollectionId
+}
+
+// GetPinnedPostCollection returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.PinnedPostCollection, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetPinnedPostCollection() ProfileFieldsPinnedPostCollection {
+	return v.ProfileFields.PinnedPostCollection
+}
+
+// GetProfileFollowStatus returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.ProfileFollowStatus, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetProfileFollowStatus() ProfileFieldsProfileFollowStatus {
+	return v.ProfileFields.ProfileFollowStatus
+}
+
+// GetProfileMedia returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.ProfileMedia, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetProfileMedia() ProfileFieldsProfileMediaMediaMetadata {
+	return v.ProfileFields.ProfileMedia
+}
+
+// GetTags returns SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile.Tags, and is useful for accessing the field via an interface.
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) GetTags() []ProfileFieldsTagsProfileTag {
+	return v.ProfileFields.Tags
+}
+
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) UnmarshalJSON(b []byte) error {
+
+	if string(b) == "null" {
+		return nil
+	}
+
+	var firstPass struct {
+		*SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile
+		graphql.NoUnmarshalJSON
+	}
+	firstPass.SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile = v
+
+	err := json.Unmarshal(b, &firstPass)
+	if err != nil {
+		return err
+	}
+
+	err = json.Unmarshal(
+		b, &v.ProfileFields)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+type __premarshalSearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile struct {
+	Id string `json:"id"`
+
+	Username string `json:"username"`
+
+	DisplayName string `json:"displayName"`
+
+	Bio string `json:"bio"`
+
+	JoinedAt time.Time `json:"joinedAt"`
+
+	FollowerCount int `json:"followerCount"`
+
+	FollowingCount int `json:"followingCount"`
+
+	PreferInteractionType PreferInteractionType `json:"preferInteractionType"`
+
+	ProfileEmoji string `json:"profileEmoji"`
+
+	ProfileMediaId string `json:"profileMediaId"`
+
+	ViewerId string `json:"viewerId"`
+
+	External ProfileFieldsExternalProfileExternalInfo `json:"external"`
+
+	BlockingStatus ProfileFieldsBlockingStatusBlockStatusInfo `json:"blockingStatus"`
+
+	PinnedPostCollectionId string `json:"pinnedPostCollectionId"`
+
+	PinnedPostCollection ProfileFieldsPinnedPostCollection `json:"pinnedPostCollection"`
+
+	ProfileFollowStatus ProfileFieldsProfileFollowStatus `json:"profileFollowStatus"`
+
+	ProfileMedia ProfileFieldsProfileMediaMediaMetadata `json:"profileMedia"`
+
+	Tags []ProfileFieldsTagsProfileTag `json:"tags"`
+}
+
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) MarshalJSON() ([]byte, error) {
+	premarshaled, err := v.__premarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(premarshaled)
+}
+
+func (v *SearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile) __premarshalJSON() (*__premarshalSearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile, error) {
+	var retval __premarshalSearchProfilesSearchProfilesProfileSearchPageProfilesProfileSearchResultProfile
+
+	retval.Id = v.ProfileFields.Id
+	retval.Username = v.ProfileFields.Username
+	retval.DisplayName = v.ProfileFields.DisplayName
+	retval.Bio = v.ProfileFields.Bio
+	retval.JoinedAt = v.ProfileFields.JoinedAt
+	retval.FollowerCount = v.ProfileFields.FollowerCount
+	retval.FollowingCount = v.ProfileFields.FollowingCount
+	retval.PreferInteractionType = v.ProfileFields.PreferInteractionType
+	retval.ProfileEmoji = v.ProfileFields.ProfileEmoji
+	retval.ProfileMediaId = v.ProfileFields.ProfileMediaId
+	retval.ViewerId = v.ProfileFields.ViewerId
+	retval.External = v.ProfileFields.External
+	retval.BlockingStatus = v.ProfileFields.BlockingStatus
+	retval.PinnedPostCollectionId = v.ProfileFields.PinnedPostCollectionId
+	retval.PinnedPostCollection = v.ProfileFields.PinnedPostCollection
+	retval.ProfileFollowStatus = v.ProfileFields.ProfileFollowStatus
+	retval.ProfileMedia = v.ProfileFields.ProfileMedia
+	retval.Tags = v.ProfileFields.Tags
 	return &retval, nil
 }
 
@@ -10698,6 +12166,14 @@ func (v *__ListProfileTagsInput) GetCursor() string { return v.Cursor }
 // GetLimit returns __ListProfileTagsInput.Limit, and is useful for accessing the field via an interface.
 func (v *__ListProfileTagsInput) GetLimit() int { return v.Limit }
 
+// __MediaUpdatedInput is used internally by genqlient
+type __MediaUpdatedInput struct {
+	MediaId string `json:"mediaId"`
+}
+
+// GetMediaId returns __MediaUpdatedInput.MediaId, and is useful for accessing the field via an interface.
+func (v *__MediaUpdatedInput) GetMediaId() string { return v.MediaId }
+
 // __PostCreatedByAuthorInput is used internally by genqlient
 type __PostCreatedByAuthorInput struct {
 	AuthorId string   `json:"authorId"`
@@ -10762,6 +12238,62 @@ func (v *__SearchPostCollectionsInput) GetLimit() int { return v.Limit }
 // GetQuery returns __SearchPostCollectionsInput.Query, and is useful for accessing the field via an interface.
 func (v *__SearchPostCollectionsInput) GetQuery() string { return v.Query }
 
+// __SearchPostsInput is used internally by genqlient
+type __SearchPostsInput struct {
+	Cursor *string                `json:"cursor,omitempty"`
+	Filter *PostSearchFilterInput `json:"filter,omitempty"`
+	Limit  *int                   `json:"limit,omitempty"`
+	Query  string                 `json:"query"`
+}
+
+// GetCursor returns __SearchPostsInput.Cursor, and is useful for accessing the field via an interface.
+func (v *__SearchPostsInput) GetCursor() *string { return v.Cursor }
+
+// GetFilter returns __SearchPostsInput.Filter, and is useful for accessing the field via an interface.
+func (v *__SearchPostsInput) GetFilter() *PostSearchFilterInput { return v.Filter }
+
+// GetLimit returns __SearchPostsInput.Limit, and is useful for accessing the field via an interface.
+func (v *__SearchPostsInput) GetLimit() *int { return v.Limit }
+
+// GetQuery returns __SearchPostsInput.Query, and is useful for accessing the field via an interface.
+func (v *__SearchPostsInput) GetQuery() string { return v.Query }
+
+// __SearchProfileTagsInput is used internally by genqlient
+type __SearchProfileTagsInput struct {
+	Query  string `json:"query"`
+	Limit  int    `json:"limit"`
+	Cursor string `json:"cursor"`
+}
+
+// GetQuery returns __SearchProfileTagsInput.Query, and is useful for accessing the field via an interface.
+func (v *__SearchProfileTagsInput) GetQuery() string { return v.Query }
+
+// GetLimit returns __SearchProfileTagsInput.Limit, and is useful for accessing the field via an interface.
+func (v *__SearchProfileTagsInput) GetLimit() int { return v.Limit }
+
+// GetCursor returns __SearchProfileTagsInput.Cursor, and is useful for accessing the field via an interface.
+func (v *__SearchProfileTagsInput) GetCursor() string { return v.Cursor }
+
+// __SearchProfilesInput is used internally by genqlient
+type __SearchProfilesInput struct {
+	Cursor *string                   `json:"cursor,omitempty"`
+	Filter *ProfileSearchFilterInput `json:"filter,omitempty"`
+	Limit  *int                      `json:"limit,omitempty"`
+	Query  string                    `json:"query"`
+}
+
+// GetCursor returns __SearchProfilesInput.Cursor, and is useful for accessing the field via an interface.
+func (v *__SearchProfilesInput) GetCursor() *string { return v.Cursor }
+
+// GetFilter returns __SearchProfilesInput.Filter, and is useful for accessing the field via an interface.
+func (v *__SearchProfilesInput) GetFilter() *ProfileSearchFilterInput { return v.Filter }
+
+// GetLimit returns __SearchProfilesInput.Limit, and is useful for accessing the field via an interface.
+func (v *__SearchProfilesInput) GetLimit() *int { return v.Limit }
+
+// GetQuery returns __SearchProfilesInput.Query, and is useful for accessing the field via an interface.
+func (v *__SearchProfilesInput) GetQuery() string { return v.Query }
+
 // The query executed by GetAccountProfile.
 const GetAccountProfile_Operation = `
 query GetAccountProfile ($accountId: ID, $username: String) {
@@ -10781,6 +12313,33 @@ fragment ProfileFields on Profile {
 	profileEmoji
 	profileMediaId
 	viewerId
+	external {
+		edges {
+			type
+			edge {
+				id
+				provider
+				handle
+				detail {
+					__typename
+					... on ProfileExternalLinkTwitchDetail {
+						id
+						provider
+						handle
+						displayName
+						streamStatus {
+							accountID
+							twitchUserID
+							isLive
+							title
+							gameName
+							startedAt
+						}
+					}
+				}
+			}
+		}
+	}
 	blockingStatus {
 		... BlockStatusInfoFields
 	}
@@ -10808,6 +12367,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -10915,6 +12475,33 @@ fragment ProfileFields on Profile {
 	profileEmoji
 	profileMediaId
 	viewerId
+	external {
+		edges {
+			type
+			edge {
+				id
+				provider
+				handle
+				detail {
+					__typename
+					... on ProfileExternalLinkTwitchDetail {
+						id
+						provider
+						handle
+						displayName
+						streamStatus {
+							accountID
+							twitchUserID
+							isLive
+							title
+							gameName
+							startedAt
+						}
+					}
+				}
+			}
+		}
+	}
 	blockingStatus {
 		... BlockStatusInfoFields
 	}
@@ -10947,6 +12534,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -11065,6 +12653,154 @@ func GetCurrentAccount(
 	return data_, err_
 }
 
+// The query executed by GetCurrentProfile.
+const GetCurrentProfile_Operation = `
+query GetCurrentProfile {
+	getCurrentProfile {
+		... ProfileFields
+	}
+}
+fragment ProfileFields on Profile {
+	id
+	username
+	displayName
+	bio
+	joinedAt
+	followerCount
+	followingCount
+	preferInteractionType
+	profileEmoji
+	profileMediaId
+	viewerId
+	external {
+		edges {
+			type
+			edge {
+				id
+				provider
+				handle
+				detail {
+					__typename
+					... on ProfileExternalLinkTwitchDetail {
+						id
+						provider
+						handle
+						displayName
+						streamStatus {
+							accountID
+							twitchUserID
+							isLive
+							title
+							gameName
+							startedAt
+						}
+					}
+				}
+			}
+		}
+	}
+	blockingStatus {
+		... BlockStatusInfoFields
+	}
+	pinnedPostCollectionId
+	pinnedPostCollection {
+		... PostCollectionReferenceFields
+	}
+	profileFollowStatus {
+		... ProfileFollowStatusFields
+	}
+	profileMedia {
+		... MediaMetadataFields
+	}
+	tags {
+		... ProfileTagFields
+	}
+}
+fragment BlockStatusInfoFields on BlockStatusInfo {
+	blockStatus
+	isBlocked
+}
+fragment PostCollectionReferenceFields on PostCollection {
+	id
+	authorID
+	coverMediaID
+	createdAt
+	description
+	defaultSortingMethod
+	followLevel
+	postCount
+	title
+	updatedAt
+}
+fragment ProfileFollowStatusFields on ProfileFollowStatus {
+	followingLevel
+	isFollowedBy
+	isFollowing
+}
+fragment MediaMetadataFields on MediaMetadata {
+	id
+	accountID
+	aspectRatio {
+		... AspectRatioFields
+	}
+	blurHash
+	durationMs
+	files {
+		... MediaFileMetadataFields
+	}
+	status
+	type
+}
+fragment ProfileTagFields on ProfileTag {
+	id
+	name
+	memberCount
+	AuthorID
+	Author {
+		... ProfileReferenceFields
+	}
+}
+fragment AspectRatioFields on AspectRatio {
+	numerator
+	denominator
+}
+fragment MediaFileMetadataFields on MediaFileMetadata {
+	id
+	mediaId
+	profile
+	contentType
+	url
+}
+fragment ProfileReferenceFields on Profile {
+	id
+	username
+	displayName
+	profileEmoji
+	profileMediaId
+}
+`
+
+func GetCurrentProfile(
+	ctx_ context.Context,
+	client_ graphql.Client,
+) (data_ *GetCurrentProfileResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "GetCurrentProfile",
+		Query:  GetCurrentProfile_Operation,
+	}
+
+	data_ = &GetCurrentProfileResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
 // The query executed by GetDiscussions.
 const GetDiscussions_Operation = `
 query GetDiscussions ($cursor: String, $limit: Int = 20) {
@@ -11082,6 +12818,9 @@ fragment FeedPostConnectionFields on FeedPostConnection {
 }
 fragment FeedPostEdgeFields on FeedPostEdge {
 	id
+	repostedBy {
+		... ProfileReferenceFields
+	}
 	post {
 		... PostFields
 	}
@@ -11091,10 +12830,18 @@ fragment PageInfoFields on PageInfo {
 	hasNextPage
 	totalCount
 }
+fragment ProfileReferenceFields on Profile {
+	id
+	username
+	displayName
+	profileEmoji
+	profileMediaId
+}
 fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -11121,13 +12868,6 @@ fragment PostFields on Post {
 	reactions(first: 20) {
 		... PostReactionsConnectionFields
 	}
-}
-fragment ProfileReferenceFields on Profile {
-	id
-	username
-	displayName
-	profileEmoji
-	profileMediaId
 }
 fragment AttachmentIDFields on AttachmentID {
 	type
@@ -11161,6 +12901,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -11213,6 +12954,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -11290,6 +13032,9 @@ fragment FeedPostConnectionFields on FeedPostConnection {
 }
 fragment FeedPostEdgeFields on FeedPostEdge {
 	id
+	repostedBy {
+		... ProfileReferenceFields
+	}
 	post {
 		... PostFields
 	}
@@ -11299,10 +13044,18 @@ fragment PageInfoFields on PageInfo {
 	hasNextPage
 	totalCount
 }
+fragment ProfileReferenceFields on Profile {
+	id
+	username
+	displayName
+	profileEmoji
+	profileMediaId
+}
 fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -11329,13 +13082,6 @@ fragment PostFields on Post {
 	reactions(first: 20) {
 		... PostReactionsConnectionFields
 	}
-}
-fragment ProfileReferenceFields on Profile {
-	id
-	username
-	displayName
-	profileEmoji
-	profileMediaId
 }
 fragment AttachmentIDFields on AttachmentID {
 	type
@@ -11369,6 +13115,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -11421,6 +13168,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -11508,6 +13256,33 @@ fragment ProfileFields on Profile {
 	profileEmoji
 	profileMediaId
 	viewerId
+	external {
+		edges {
+			type
+			edge {
+				id
+				provider
+				handle
+				detail {
+					__typename
+					... on ProfileExternalLinkTwitchDetail {
+						id
+						provider
+						handle
+						displayName
+						streamStatus {
+							accountID
+							twitchUserID
+							isLive
+							title
+							gameName
+							startedAt
+						}
+					}
+				}
+			}
+		}
+	}
 	blockingStatus {
 		... BlockStatusInfoFields
 	}
@@ -11540,6 +13315,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -11643,6 +13419,7 @@ fragment PostCollectionFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -11747,6 +13524,33 @@ fragment ProfileFields on Profile {
 	profileEmoji
 	profileMediaId
 	viewerId
+	external {
+		edges {
+			type
+			edge {
+				id
+				provider
+				handle
+				detail {
+					__typename
+					... on ProfileExternalLinkTwitchDetail {
+						id
+						provider
+						handle
+						displayName
+						streamStatus {
+							accountID
+							twitchUserID
+							isLive
+							title
+							gameName
+							startedAt
+						}
+					}
+				}
+			}
+		}
+	}
 	blockingStatus {
 		... BlockStatusInfoFields
 	}
@@ -11779,6 +13583,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -11878,6 +13683,9 @@ fragment FeedPostConnectionFields on FeedPostConnection {
 }
 fragment FeedPostEdgeFields on FeedPostEdge {
 	id
+	repostedBy {
+		... ProfileReferenceFields
+	}
 	post {
 		... PostFields
 	}
@@ -11887,10 +13695,18 @@ fragment PageInfoFields on PageInfo {
 	hasNextPage
 	totalCount
 }
+fragment ProfileReferenceFields on Profile {
+	id
+	username
+	displayName
+	profileEmoji
+	profileMediaId
+}
 fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -11917,13 +13733,6 @@ fragment PostFields on Post {
 	reactions(first: 20) {
 		... PostReactionsConnectionFields
 	}
-}
-fragment ProfileReferenceFields on Profile {
-	id
-	username
-	displayName
-	profileEmoji
-	profileMediaId
 }
 fragment AttachmentIDFields on AttachmentID {
 	type
@@ -11957,6 +13766,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -12009,6 +13819,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -12086,6 +13897,9 @@ fragment FeedPostConnectionFields on FeedPostConnection {
 }
 fragment FeedPostEdgeFields on FeedPostEdge {
 	id
+	repostedBy {
+		... ProfileReferenceFields
+	}
 	post {
 		... PostFields
 	}
@@ -12095,10 +13909,18 @@ fragment PageInfoFields on PageInfo {
 	hasNextPage
 	totalCount
 }
+fragment ProfileReferenceFields on Profile {
+	id
+	username
+	displayName
+	profileEmoji
+	profileMediaId
+}
 fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -12125,13 +13947,6 @@ fragment PostFields on Post {
 	reactions(first: 20) {
 		... PostReactionsConnectionFields
 	}
-}
-fragment ProfileReferenceFields on Profile {
-	id
-	username
-	displayName
-	profileEmoji
-	profileMediaId
 }
 fragment AttachmentIDFields on AttachmentID {
 	type
@@ -12165,6 +13980,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -12217,6 +14033,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -12407,6 +14224,33 @@ fragment ProfileFields on Profile {
 	profileEmoji
 	profileMediaId
 	viewerId
+	external {
+		edges {
+			type
+			edge {
+				id
+				provider
+				handle
+				detail {
+					__typename
+					... on ProfileExternalLinkTwitchDetail {
+						id
+						provider
+						handle
+						displayName
+						streamStatus {
+							accountID
+							twitchUserID
+							isLive
+							title
+							gameName
+							startedAt
+						}
+					}
+				}
+			}
+		}
+	}
 	blockingStatus {
 		... BlockStatusInfoFields
 	}
@@ -12439,6 +14283,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -12542,6 +14387,7 @@ fragment PostCollectionFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -12676,6 +14522,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -12686,6 +14533,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -12746,6 +14594,9 @@ fragment FeedPostConnectionFields on FeedPostConnection {
 }
 fragment FeedPostEdgeFields on FeedPostEdge {
 	id
+	repostedBy {
+		... ProfileReferenceFields
+	}
 	post {
 		... PostFields
 	}
@@ -12755,10 +14606,18 @@ fragment PageInfoFields on PageInfo {
 	hasNextPage
 	totalCount
 }
+fragment ProfileReferenceFields on Profile {
+	id
+	username
+	displayName
+	profileEmoji
+	profileMediaId
+}
 fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -12785,13 +14644,6 @@ fragment PostFields on Post {
 	reactions(first: 20) {
 		... PostReactionsConnectionFields
 	}
-}
-fragment ProfileReferenceFields on Profile {
-	id
-	username
-	displayName
-	profileEmoji
-	profileMediaId
 }
 fragment AttachmentIDFields on AttachmentID {
 	type
@@ -12825,6 +14677,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -12877,6 +14730,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -12950,6 +14804,7 @@ fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -13016,6 +14871,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -13068,6 +14924,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -13139,6 +14996,7 @@ fragment PostCollectionFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -13230,6 +15088,7 @@ fragment PostCollectionFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -13327,6 +15186,7 @@ fragment PostDraftFields on PostDraft {
 }
 fragment MonoPostDraftFields on MonoPostDraft {
 	content
+	isAIContent
 	attachmentIds {
 		... AttachmentIDFields
 	}
@@ -13373,6 +15233,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -13419,6 +15280,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -13497,6 +15359,7 @@ fragment PageInfoFields on PageInfo {
 }
 fragment MonoPostDraftFields on MonoPostDraft {
 	content
+	isAIContent
 	attachmentIds {
 		... AttachmentIDFields
 	}
@@ -13543,6 +15406,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -13589,6 +15453,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -13879,6 +15744,33 @@ fragment ProfileFields on Profile {
 	profileEmoji
 	profileMediaId
 	viewerId
+	external {
+		edges {
+			type
+			edge {
+				id
+				provider
+				handle
+				detail {
+					__typename
+					... on ProfileExternalLinkTwitchDetail {
+						id
+						provider
+						handle
+						displayName
+						streamStatus {
+							accountID
+							twitchUserID
+							isLive
+							title
+							gameName
+							startedAt
+						}
+					}
+				}
+			}
+		}
+	}
 	blockingStatus {
 		... BlockStatusInfoFields
 	}
@@ -13911,6 +15803,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -14010,6 +15903,9 @@ fragment FeedPostConnectionFields on FeedPostConnection {
 }
 fragment FeedPostEdgeFields on FeedPostEdge {
 	id
+	repostedBy {
+		... ProfileReferenceFields
+	}
 	post {
 		... PostFields
 	}
@@ -14019,10 +15915,18 @@ fragment PageInfoFields on PageInfo {
 	hasNextPage
 	totalCount
 }
+fragment ProfileReferenceFields on Profile {
+	id
+	username
+	displayName
+	profileEmoji
+	profileMediaId
+}
 fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -14049,13 +15953,6 @@ fragment PostFields on Post {
 	reactions(first: 20) {
 		... PostReactionsConnectionFields
 	}
-}
-fragment ProfileReferenceFields on Profile {
-	id
-	username
-	displayName
-	profileEmoji
-	profileMediaId
 }
 fragment AttachmentIDFields on AttachmentID {
 	type
@@ -14089,6 +15986,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -14141,6 +16039,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -14222,6 +16121,7 @@ fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -14293,6 +16193,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -14345,6 +16246,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -14493,6 +16395,7 @@ fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -14564,6 +16467,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -14616,6 +16520,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -14804,6 +16709,58 @@ func ListProfileTags(
 	return data_, err_
 }
 
+// The subscription executed by MediaUpdated.
+const MediaUpdated_Operation = `
+subscription MediaUpdated ($mediaId: ID!) {
+	mediaUpdated(mediaId: $mediaId)
+}
+`
+
+// To unsubscribe, use [graphql.WebSocketClient.Unsubscribe]
+func MediaUpdated(
+	ctx_ context.Context,
+	client_ graphql.WebSocketClient,
+	mediaId string,
+) (dataChan_ chan MediaUpdatedWsResponse, subscriptionID_ string, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "MediaUpdated",
+		Query:  MediaUpdated_Operation,
+		Variables: &__MediaUpdatedInput{
+			MediaId: mediaId,
+		},
+	}
+
+	dataChan_ = make(chan MediaUpdatedWsResponse)
+	subscriptionID_, err_ = client_.Subscribe(req_, dataChan_, MediaUpdatedForwardData)
+
+	return dataChan_, subscriptionID_, err_
+}
+
+type MediaUpdatedWsResponse graphql.BaseResponse[*MediaUpdatedResponse]
+
+func MediaUpdatedForwardData(interfaceChan interface{}, jsonRawMsg json.RawMessage) error {
+	var gqlResp graphql.Response
+	var wsResp MediaUpdatedWsResponse
+	err := json.Unmarshal(jsonRawMsg, &gqlResp)
+	if err != nil {
+		return err
+	}
+	if len(gqlResp.Errors) == 0 {
+		err = json.Unmarshal(jsonRawMsg, &wsResp)
+		if err != nil {
+			return err
+		}
+	} else {
+		wsResp.Errors = gqlResp.Errors
+	}
+	dataChan_, ok := interfaceChan.(chan MediaUpdatedWsResponse)
+	if !ok {
+		return errors.New("failed to cast interface into 'chan MediaUpdatedWsResponse'")
+	}
+	dataChan_ <- wsResp
+	return nil
+}
+
 // The subscription executed by NotificationReceived.
 const NotificationReceived_Operation = `
 subscription NotificationReceived {
@@ -14848,6 +16805,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -14858,6 +16816,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -14924,6 +16883,7 @@ fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -14990,6 +16950,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -15042,6 +17003,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -15133,6 +17095,7 @@ fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -15199,6 +17162,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -15251,6 +17215,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -15392,6 +17357,7 @@ fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -15458,6 +17424,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -15510,6 +17477,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -15599,6 +17567,7 @@ fragment PostFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -15665,6 +17634,7 @@ fragment PostCollectionReferenceFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -15717,6 +17687,7 @@ fragment PostReferenceFields on Post {
 	id
 	authorID
 	content
+	isAIContent
 	createdAt
 	parentPostId
 	commentCount
@@ -15827,6 +17798,7 @@ fragment PostCollectionFields on PostCollection {
 	coverMediaID
 	createdAt
 	description
+	defaultSortingMethod
 	followLevel
 	postCount
 	title
@@ -15892,6 +17864,453 @@ func SearchPostCollections(
 	}
 
 	data_ = &SearchPostCollectionsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by SearchPosts.
+const SearchPosts_Operation = `
+query SearchPosts ($cursor: String, $filter: PostSearchFilterInput, $limit: Int = 20, $query: String!) {
+	searchPosts(cursor: $cursor, filter: $filter, limit: $limit, query: $query) {
+		posts {
+			post {
+				... PostFields
+			}
+			relevanceScore
+		}
+		pageInfo {
+			... PageInfoFields
+		}
+	}
+}
+fragment PostFields on Post {
+	id
+	authorID
+	content
+	isAIContent
+	createdAt
+	parentPostId
+	commentCount
+	leafAncestorIds
+	rootAncestorIds
+	author {
+		... ProfileReferenceFields
+	}
+	attachmentIds {
+		... AttachmentIDFields
+	}
+	attachments {
+		... AttachmentFields
+	}
+	postCollections {
+		... PostCollectionReferenceFields
+	}
+	postOperationPermission {
+		... PostOperationPermissionFields
+	}
+	postOptions {
+		... PostOptionsFields
+	}
+	reactions(first: 20) {
+		... PostReactionsConnectionFields
+	}
+}
+fragment PageInfoFields on PageInfo {
+	endCursor
+	hasNextPage
+	totalCount
+}
+fragment ProfileReferenceFields on Profile {
+	id
+	username
+	displayName
+	profileEmoji
+	profileMediaId
+}
+fragment AttachmentIDFields on AttachmentID {
+	type
+	embeddedCollectionId
+	embeddedPostId
+	embeddedProfileId
+	linkUrl
+	mediaId
+}
+fragment AttachmentFields on Attachment {
+	type
+	linkPreview {
+		... LinkPreviewFields
+	}
+	media {
+		... MediaMetadataFields
+	}
+	embeddedProfile {
+		... ProfileReferenceFields
+	}
+	embeddedPost {
+		... PostReferenceFields
+	}
+	embeddedCollection {
+		... PostCollectionReferenceFields
+	}
+}
+fragment PostCollectionReferenceFields on PostCollection {
+	id
+	authorID
+	coverMediaID
+	createdAt
+	description
+	defaultSortingMethod
+	followLevel
+	postCount
+	title
+	updatedAt
+}
+fragment PostOperationPermissionFields on PostOperationPermission {
+	canComment
+	canReact
+}
+fragment PostOptionsFields on PostOptions {
+	commentPolicy
+	copyPolicy
+	reactionPolicy
+	postVisibility {
+		... PostVisibilityFields
+	}
+}
+fragment PostReactionsConnectionFields on PostReactionsConnection {
+	postId
+	queryLimit
+	remainingCount
+	viewerId
+	reactions {
+		... ReactionSummaryFields
+	}
+}
+fragment LinkPreviewFields on LinkPreview {
+	Url
+	canonicalUrl
+	resourceType
+	summary
+	thumbnailUrl
+	title
+}
+fragment MediaMetadataFields on MediaMetadata {
+	id
+	accountID
+	aspectRatio {
+		... AspectRatioFields
+	}
+	blurHash
+	durationMs
+	files {
+		... MediaFileMetadataFields
+	}
+	status
+	type
+}
+fragment PostReferenceFields on Post {
+	id
+	authorID
+	content
+	isAIContent
+	createdAt
+	parentPostId
+	commentCount
+}
+fragment PostVisibilityFields on PostVisibility {
+	policy
+	profileTags
+	pushPolicy
+}
+fragment ReactionSummaryFields on ReactionSummary {
+	count
+	isReactedByViewer
+	type {
+		... ReactionTypeFields
+	}
+}
+fragment AspectRatioFields on AspectRatio {
+	numerator
+	denominator
+}
+fragment MediaFileMetadataFields on MediaFileMetadata {
+	id
+	mediaId
+	profile
+	contentType
+	url
+}
+fragment ReactionTypeFields on ReactionType {
+	emojiValue
+	nativeValue
+}
+`
+
+func SearchPosts(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	cursor *string,
+	filter *PostSearchFilterInput,
+	limit *int,
+	query string,
+) (data_ *SearchPostsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "SearchPosts",
+		Query:  SearchPosts_Operation,
+		Variables: &__SearchPostsInput{
+			Cursor: cursor,
+			Filter: filter,
+			Limit:  limit,
+			Query:  query,
+		},
+	}
+
+	data_ = &SearchPostsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by SearchProfileTags.
+const SearchProfileTags_Operation = `
+query SearchProfileTags ($query: String!, $limit: Int, $cursor: String) {
+	searchProfileTags(query: $query, limit: $limit, cursor: $cursor) {
+		... ProfileTagConnectionFields
+	}
+}
+fragment ProfileTagConnectionFields on ProfileTagConnection {
+	edges {
+		... ProfileTagFields
+	}
+	pageInfo {
+		... PageInfoFields
+	}
+}
+fragment ProfileTagFields on ProfileTag {
+	id
+	name
+	memberCount
+	AuthorID
+	Author {
+		... ProfileReferenceFields
+	}
+}
+fragment PageInfoFields on PageInfo {
+	endCursor
+	hasNextPage
+	totalCount
+}
+fragment ProfileReferenceFields on Profile {
+	id
+	username
+	displayName
+	profileEmoji
+	profileMediaId
+}
+`
+
+func SearchProfileTags(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	query string,
+	limit int,
+	cursor string,
+) (data_ *SearchProfileTagsResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "SearchProfileTags",
+		Query:  SearchProfileTags_Operation,
+		Variables: &__SearchProfileTagsInput{
+			Query:  query,
+			Limit:  limit,
+			Cursor: cursor,
+		},
+	}
+
+	data_ = &SearchProfileTagsResponse{}
+	resp_ := &graphql.Response{Data: data_}
+
+	err_ = client_.MakeRequest(
+		ctx_,
+		req_,
+		resp_,
+	)
+
+	return data_, err_
+}
+
+// The query executed by SearchProfiles.
+const SearchProfiles_Operation = `
+query SearchProfiles ($cursor: String, $filter: ProfileSearchFilterInput, $limit: Int = 20, $query: String!) {
+	searchProfiles(cursor: $cursor, filter: $filter, limit: $limit, query: $query) {
+		profiles {
+			profile {
+				... ProfileFields
+			}
+			relevanceScore
+		}
+		pageInfo {
+			... PageInfoFields
+		}
+	}
+}
+fragment ProfileFields on Profile {
+	id
+	username
+	displayName
+	bio
+	joinedAt
+	followerCount
+	followingCount
+	preferInteractionType
+	profileEmoji
+	profileMediaId
+	viewerId
+	external {
+		edges {
+			type
+			edge {
+				id
+				provider
+				handle
+				detail {
+					__typename
+					... on ProfileExternalLinkTwitchDetail {
+						id
+						provider
+						handle
+						displayName
+						streamStatus {
+							accountID
+							twitchUserID
+							isLive
+							title
+							gameName
+							startedAt
+						}
+					}
+				}
+			}
+		}
+	}
+	blockingStatus {
+		... BlockStatusInfoFields
+	}
+	pinnedPostCollectionId
+	pinnedPostCollection {
+		... PostCollectionReferenceFields
+	}
+	profileFollowStatus {
+		... ProfileFollowStatusFields
+	}
+	profileMedia {
+		... MediaMetadataFields
+	}
+	tags {
+		... ProfileTagFields
+	}
+}
+fragment PageInfoFields on PageInfo {
+	endCursor
+	hasNextPage
+	totalCount
+}
+fragment BlockStatusInfoFields on BlockStatusInfo {
+	blockStatus
+	isBlocked
+}
+fragment PostCollectionReferenceFields on PostCollection {
+	id
+	authorID
+	coverMediaID
+	createdAt
+	description
+	defaultSortingMethod
+	followLevel
+	postCount
+	title
+	updatedAt
+}
+fragment ProfileFollowStatusFields on ProfileFollowStatus {
+	followingLevel
+	isFollowedBy
+	isFollowing
+}
+fragment MediaMetadataFields on MediaMetadata {
+	id
+	accountID
+	aspectRatio {
+		... AspectRatioFields
+	}
+	blurHash
+	durationMs
+	files {
+		... MediaFileMetadataFields
+	}
+	status
+	type
+}
+fragment ProfileTagFields on ProfileTag {
+	id
+	name
+	memberCount
+	AuthorID
+	Author {
+		... ProfileReferenceFields
+	}
+}
+fragment AspectRatioFields on AspectRatio {
+	numerator
+	denominator
+}
+fragment MediaFileMetadataFields on MediaFileMetadata {
+	id
+	mediaId
+	profile
+	contentType
+	url
+}
+fragment ProfileReferenceFields on Profile {
+	id
+	username
+	displayName
+	profileEmoji
+	profileMediaId
+}
+`
+
+func SearchProfiles(
+	ctx_ context.Context,
+	client_ graphql.Client,
+	cursor *string,
+	filter *ProfileSearchFilterInput,
+	limit *int,
+	query string,
+) (data_ *SearchProfilesResponse, err_ error) {
+	req_ := &graphql.Request{
+		OpName: "SearchProfiles",
+		Query:  SearchProfiles_Operation,
+		Variables: &__SearchProfilesInput{
+			Cursor: cursor,
+			Filter: filter,
+			Limit:  limit,
+			Query:  query,
+		},
+	}
+
+	data_ = &SearchProfilesResponse{}
 	resp_ := &graphql.Response{Data: data_}
 
 	err_ = client_.MakeRequest(

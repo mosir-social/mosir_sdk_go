@@ -143,9 +143,14 @@ func main() {
 
 	aliases := []string{
 		"type NotificationFilterInput = generated.NotificationFilterInput",
+		"type PostCollectionSearchFilterInput = generated.PostCollectionSearchFilterInput",
 		"type PostDraftFilterInput = generated.PostDraftFilterInput",
+		"type PostSearchFilterInput = generated.PostSearchFilterInput",
+		"type ProfileSearchFilterInput = generated.ProfileSearchFilterInput",
 		"type ReactionTypeInput = generated.ReactionTypeInput",
 		"type PostType = generated.PostType",
+		"type ProfileExternalLinkTwitchDetail = generated.ProfileFieldsExternalProfileExternalInfoEdgesProfileExternalEdgeEdgeProfileExternalLinkDetailProfileExternalLinkTwitchDetail",
+		"type MediaUpdatedWsResponse = generated.MediaUpdatedWsResponse",
 		"type NotificationReceivedWsResponse = generated.NotificationReceivedWsResponse",
 		"type PostCreatedByAuthorWsResponse = generated.PostCreatedByAuthorWsResponse",
 		"type PostCreatedInCollectionWsResponse = generated.PostCreatedInCollectionWsResponse",
@@ -165,6 +170,7 @@ func main() {
 	aliasOut.WriteString("const (\n")
 	aliasOut.WriteString("\tPostTypePost = generated.PostTypePost\n")
 	aliasOut.WriteString("\tPostTypeReply = generated.PostTypeReply\n")
+	aliasOut.WriteString("\tPostTypeRepost = generated.PostTypeRepost\n")
 	aliasOut.WriteString(")\n")
 	if err := os.WriteFile("aliases.go", aliasOut.Bytes(), 0644); err != nil {
 		panic(err)

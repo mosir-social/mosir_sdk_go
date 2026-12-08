@@ -33,6 +33,15 @@ func (c *Client) GetCurrentAccount(ctx context.Context) (data_ *generated.GetCur
 	return generated.GetCurrentAccount(ctx, c.graphqlClient())
 }
 
+func (c *Client) GetCurrentProfile(ctx context.Context) (data_ *generated.GetCurrentProfileResponse, err_ error) {
+	if c == nil {
+		var zero0 *generated.GetCurrentProfileResponse
+		var zero1 error
+		return zero0, zero1
+	}
+	return generated.GetCurrentProfile(ctx, c.graphqlClient())
+}
+
 func (c *Client) GetDiscussions(ctx context.Context, cursor string, limit int) (data_ *generated.GetDiscussionsResponse, err_ error) {
 	if c == nil {
 		var zero0 *generated.GetDiscussionsResponse
@@ -310,5 +319,32 @@ func (c *Client) SearchPostCollections(ctx context.Context, cursor string, filte
 		return zero0, zero1
 	}
 	return generated.SearchPostCollections(ctx, c.graphqlClient(), cursor, filter, limit, query)
+}
+
+func (c *Client) SearchPosts(ctx context.Context, cursor *string, filter *generated.PostSearchFilterInput, limit *int, query string) (data_ *generated.SearchPostsResponse, err_ error) {
+	if c == nil {
+		var zero0 *generated.SearchPostsResponse
+		var zero1 error
+		return zero0, zero1
+	}
+	return generated.SearchPosts(ctx, c.graphqlClient(), cursor, filter, limit, query)
+}
+
+func (c *Client) SearchProfileTags(ctx context.Context, query string, limit int, cursor string) (data_ *generated.SearchProfileTagsResponse, err_ error) {
+	if c == nil {
+		var zero0 *generated.SearchProfileTagsResponse
+		var zero1 error
+		return zero0, zero1
+	}
+	return generated.SearchProfileTags(ctx, c.graphqlClient(), query, limit, cursor)
+}
+
+func (c *Client) SearchProfiles(ctx context.Context, cursor *string, filter *generated.ProfileSearchFilterInput, limit *int, query string) (data_ *generated.SearchProfilesResponse, err_ error) {
+	if c == nil {
+		var zero0 *generated.SearchProfilesResponse
+		var zero1 error
+		return zero0, zero1
+	}
+	return generated.SearchProfiles(ctx, c.graphqlClient(), cursor, filter, limit, query)
 }
 
