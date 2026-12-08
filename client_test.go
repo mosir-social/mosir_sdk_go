@@ -1,8 +1,11 @@
 package mosir_sdk_go
 
 import (
+	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"testing"
 )
 
@@ -42,5 +45,31 @@ func TestWithAuth(t *testing.T) {
 	_, err := authClient.httpClient.Do(req)
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
+	}
+}
+
+func TestSearchPostsOmitsUnsetFilters(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var request struct {
+			OperationName string         `json:"operationName"`
+			Variables     map[string]any `json:"variables"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+			t.Error(err)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		want := map[string]any{"query": "hello", "filter": map[string]any{"authorID": "author"}}
+		if request.OperationName != "SearchPosts" || !reflect.DeepEqual(request.Variables, want) {
+			t.Errorf("unexpected search request: %+v", request)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, `{"data":{"searchPosts":{"posts":[],"pageInfo":{"hasNextPage":false,"totalCount":0}}}}`)
+	}))
+	defer server.Close()
+
+	client := NewClient(server.URL, "", nil)
+	if _, err := client.SearchPosts(t.Context(), nil, &PostSearchFilterInput{AuthorID: "author"}, nil, "hello"); err != nil {
+		t.Fatal(err)
 	}
 }
